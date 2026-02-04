@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Guetro Leads Dashboard
 
-## Getting Started
+Uma interface administrativa para visualizar e gerenciar conversas de leads do WhatsApp processadas pelo n8n e armazenadas no Redis.
 
-First, run the development server:
+![Dashboard Preview](https://github.com/uphiago/guetro-dashboard/raw/main/public/preview.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🏗 Arquitetura
+
+O projeto foi desenhado para rodar em ambientes Serverless (Vercel) sem acesso direto à VPC/Firewall onde o Redis reside.
+
+```mermaid
+graph LR
+    User[Dashboard Visitante] -->|HTTPS| Vercel[Next.js App (Vercel)]
+    Vercel -->|Fetch API| N8N[n8n Webhook]
+    N8N -->|Internal| Redis[Redis (AWS/Private)]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Frontend**: Next.js 14+ (App Router), Tailwind CSS v4, Lucide Icons.
+- **Backend (Proxy)**: O Next.js não conecta no Redis. Ele chama um Webhook do n8n que atua como API Gateway.
+- **Dados**: Redis (Listas de mensagens e Chaves `guetro:*`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Como Rodar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Configuração do n8n
+Este dashboard depende de um workflow do n8n para ler o Redis.
+1. Importe o arquivo `../n8n-dashboard-api.json` no seu n8n.
+2. Ative o workflow (**Activate**).
+3. Copie a URL do Webhook de Produção (ex: `https://n8n.gatilhando.com.br/webhook/dashboard-api`).
 
-## Learn More
+### 2. Rodando Localmente
+```bash
+# Instalar dependências
+npm install
 
-To learn more about Next.js, take a look at the following resources:
+# Configurar variáveis
+cp .env.local.example .env.local
+# Edite .env.local e adicione:
+# N8N_API_URL=https://n8n.gatilhando.com.br/webhook/dashboard-api
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Rodar servidor
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Deploy na Vercel
+1. Importe este repositório na Vercel.
+2. Adicione a variável de ambiente:
+   - `N8N_API_URL`: A URL do seu webhook n8n.
+3. Deploy!
 
-## Deploy on Vercel
+## 🛠 Funcionalidades
+- [x] **Lista de Conversas**: Busca automática de chaves `guetro:*` via n8n.
+- [x] **Histórico de Chat**: Visualização estilo WhatsApp.
+- [x] **Exportar PDF**: Baixar histórico completo para report.
+- [x] **Apagar**: Remove a conversa do Redis e o índice.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📁 Estrutura
+- `/app`: Páginas e APIs do Next.js.
+- `/components`: Sidebar, ChatWindow, etc.
+- `/lib`: Utilitários.
