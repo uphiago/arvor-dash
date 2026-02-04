@@ -2,16 +2,18 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { Trash2, FileDown, MoreVertical, Phone, RotateCw } from 'lucide-react';
+import { Trash2, FileDown, MoreVertical, Phone, RotateCw, ArrowLeft } from 'lucide-react';
 import { Message } from '../lib/types';
 import { cn } from '../lib/utils';
 
 export function ChatWindow({
     phone,
     onDeleted,
+    onBack
 }: {
     phone: string;
     onDeleted: () => void;
+    onBack: () => void;
 }) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(false);
@@ -48,9 +50,12 @@ export function ChatWindow({
     return (
         <div className="flex flex-col h-screen bg-slate-200">
             {/* Header */}
-            <div className="h-16 bg-white border-b flex items-center justify-between px-6 shadow-sm z-10">
+            <div className="h-16 bg-white border-b flex items-center justify-between px-4 md:px-6 shadow-sm z-10">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#224191] flex items-center justify-center text-white">
+                    <button onClick={onBack} className="md:hidden text-slate-500 hover:bg-slate-100 p-2 rounded-full">
+                        <ArrowLeft size={20} />
+                    </button>
+                    <div className="w-10 h-10 rounded-full bg-[#224191] flex items-center justify-center text-white shrink-0">
                         <Phone size={20} />
                     </div>
                     <div>

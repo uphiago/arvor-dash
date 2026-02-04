@@ -1,8 +1,7 @@
-'use client';
-
 import { useState } from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { ChatWindow } from '../components/ChatWindow';
+import { cn } from '../lib/utils';
 
 export default function Dashboard() {
     const [selectedPhone, setSelectedPhone] = useState<string | null>(null);
@@ -15,14 +14,20 @@ export default function Dashboard() {
 
     return (
         <div className="flex h-screen w-full overflow-hidden">
-            <Sidebar
-                onSelect={setSelectedPhone}
-                selectedPhone={selectedPhone}
-                refreshTrigger={refreshKey}
-            />
-            <main className="flex-1 h-full">
+            <div className={cn("w-full md:w-auto h-full", selectedPhone ? "hidden md:block" : "block")}>
+                <Sidebar
+                    onSelect={setSelectedPhone}
+                    selectedPhone={selectedPhone}
+                    refreshTrigger={refreshKey}
+                />
+            </div>
+            <main className={cn("flex-1 h-full w-full", !selectedPhone ? "hidden md:block" : "block")}>
                 {selectedPhone ? (
-                    <ChatWindow phone={selectedPhone} onDeleted={handleDeleted} />
+                    <ChatWindow
+                        phone={selectedPhone}
+                        onDeleted={handleDeleted}
+                        onBack={() => setSelectedPhone(null)}
+                    />
                 ) : (
                     <div className="h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400">
                         <div className="w-24 h-24 bg-slate-200 rounded-full mb-4 flex items-center justify-center">

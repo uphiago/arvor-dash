@@ -37,7 +37,7 @@ export function Sidebar({
     const filtered = phones.filter((p) => p.includes(search));
 
     return (
-        <div className="w-80 border-r border-slate-200 h-screen flex flex-col bg-slate-50">
+        <div className="w-full md:w-80 border-r border-slate-200 h-screen flex flex-col bg-slate-50">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white">
                 <h1 className="font-bold text-[#224191]">Leads Guetro</h1>
                 <button
