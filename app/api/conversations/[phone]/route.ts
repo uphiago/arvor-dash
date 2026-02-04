@@ -14,7 +14,6 @@ export async function GET(
         const text = await res.text();
 
         if (!res.ok) {
-            console.error('n8n History Error:', res.status, text);
             throw new Error(`n8n error: ${res.status}`);
         }
 

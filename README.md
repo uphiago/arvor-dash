@@ -8,12 +8,7 @@ Uma interface administrativa para visualizar e gerenciar conversas de leads do W
 
 O projeto foi desenhado para rodar em ambientes Serverless (Vercel) sem acesso direto à VPC/Firewall onde o Redis reside.
 
-```mermaid
-graph LR
-    User[Dashboard Visitante] -->|HTTPS| Vercel[Next.js App (Vercel)]
-    Vercel -->|Fetch API| N8N[n8n Webhook]
-    N8N -->|Internal| Redis[Redis (AWS/Private)]
-```
+[ Visitante ] -> [ Vercel (Next.js) ] -> [ n8n Webhook ] -> [ Redis (AWS) ]
 
 - **Frontend**: Next.js 14+ (App Router), Tailwind CSS v4, Lucide Icons.
 - **Backend (Proxy)**: O Next.js não conecta no Redis. Ele chama um Webhook do n8n que atua como API Gateway.

@@ -18,12 +18,10 @@ export function ChatWindow({
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
-        console.log('Fetching messages for:', phone);
         setLoading(true);
         try {
             const res = await fetch(`/api/conversations/${phone}`);
             const data = await res.json();
-            console.log('Messages received:', data);
             setMessages(data.messages || []);
         } catch (e) {
             console.error(e);
@@ -33,7 +31,6 @@ export function ChatWindow({
     };
 
     useEffect(() => {
-        console.log('ChatWindow mounted or phone changed:', phone);
         fetchMessages();
     }, [phone]);
 
@@ -57,11 +54,20 @@ export function ChatWindow({
                         <Phone size={20} />
                     </div>
                     <div>
-                        <h2 className="font-bold text-slate-800">{phone}</h2>
+                        <h2 className="font-bold text-slate-800 select-all">{phone}</h2>
                         <span className="text-xs text-slate-500">Online via WhatsApp</span>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
+                    <a
+                        href={`https://wa.me/${phone}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 hover:bg-green-100 text-green-600 rounded-md flex items-center gap-2 text-sm font-medium"
+                        title="Abrir no WhatsApp"
+                    >
+                        <Phone size={18} /> WhatsApp
+                    </a>
                     <button
                         onClick={() => fetchMessages()}
                         className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"
