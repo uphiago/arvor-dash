@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, RotateCw, MessageSquare, Trash2 } from 'lucide-react';
-import { Search, RotateCw, MessageSquare, Trash2 } from 'lucide-react';
-import { cn, formatPhone } from '../lib/utils'; // Assumes shadcn-like utils or standard clsx
+import { Search, RotateCw, MessageSquare } from 'lucide-react';
+import { cn, formatPhone } from '../lib/utils';
 
 export function Sidebar({
     onSelect,
