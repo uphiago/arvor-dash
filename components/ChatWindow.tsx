@@ -59,7 +59,7 @@ export function ChatWindow({
     });
 
     return (
-        <div className="flex flex-col h-screen bg-slate-200">
+        <div className="flex flex-col h-screen bg-slate-200 animate-in fade-in duration-200">
             {/* Header */}
             <div className="h-16 bg-white border-b flex items-center justify-between px-4 md:px-6 shadow-sm z-10">
                 <div className="flex items-center gap-3">
