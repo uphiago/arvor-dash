@@ -60,7 +60,8 @@ export function ChatWindow({
                     </div>
                     <div>
                         <h2 className="font-bold text-slate-800 select-all">{phone}</h2>
-                        <span className="text-xs text-slate-500">Online via WhatsApp</span>
+                        <span className="text-xs text-slate-500 md:inline hidden">Online via WhatsApp</span>
+                        <span className="text-xs text-slate-500 md:hidden inline">Online</span>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -71,26 +72,26 @@ export function ChatWindow({
                         className="p-2 hover:bg-green-100 text-green-600 rounded-md flex items-center gap-2 text-sm font-medium"
                         title="Abrir no WhatsApp"
                     >
-                        <Phone size={18} /> WhatsApp
+                        <Phone size={18} /> <span className="hidden md:inline">WhatsApp</span>
                     </a>
                     <button
                         onClick={() => fetchMessages()}
                         className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"
                         title="Atualizar"
                     >
-                        <RotateCw size={18} className={cn(loading && 'animate-spin')} /> Atualizar
+                        <RotateCw size={18} className={cn(loading && 'animate-spin')} /> <span className="hidden md:inline">Atualizar</span>
                     </button>
                     <button
                         onClick={() => handlePrint()}
                         className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"
                     >
-                        <FileDown size={18} /> PDF
+                        <FileDown size={18} /> <span className="hidden md:inline">PDF</span>
                     </button>
                     <button
                         onClick={handleDelete}
                         className="p-2 hover:bg-red-50 text-red-600 rounded-md flex items-center gap-2 text-sm font-medium"
                     >
-                        <Trash2 size={18} /> Apagar
+                        <Trash2 size={18} /> <span className="hidden md:inline">Apagar</span>
                     </button>
                 </div>
             </div>
