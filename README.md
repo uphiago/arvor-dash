@@ -2,8 +2,6 @@
 
 Uma interface administrativa para visualizar e gerenciar conversas de leads do WhatsApp processadas pelo n8n e armazenadas no Redis.
 
-![Dashboard Preview](https://github.com/uphiago/guetro-dashboard/raw/main/public/preview.png)
-
 ## 🏗 Arquitetura
 
 O projeto foi desenhado para rodar em ambientes Serverless (Vercel) sem acesso direto à VPC/Firewall onde o Redis reside.
