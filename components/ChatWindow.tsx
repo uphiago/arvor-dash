@@ -77,8 +77,8 @@ export function ChatWindow({
                         <div className="w-10 h-10 rounded-full bg-[#224191] flex items-center justify-center text-white shrink-0">
                             <Phone size={20} />
                         </div>
-                        <div>
-                            <h2 className="font-bold text-slate-800 select-all">{formatPhone(phone)}</h2>
+                        <div className="min-w-0 flex-1">
+                            <h2 className="font-bold text-slate-800 select-all text-sm md:text-base truncate">{formatPhone(phone)}</h2>
                             <span className="text-xs text-slate-500 md:inline hidden">Online via WhatsApp</span>
                             <span className="text-xs text-slate-500 md:hidden inline">Online</span>
                         </div>
