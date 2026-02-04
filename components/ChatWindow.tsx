@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { Trash2, FileDown, MoreVertical, Phone } from 'lucide-react';
+import { Trash2, FileDown, MoreVertical, Phone, RotateCw } from 'lucide-react';
 import { Message } from '../lib/types';
 import { cn } from '../lib/utils';
 
