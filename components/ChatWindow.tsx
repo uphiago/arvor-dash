@@ -1,0 +1,111 @@
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import { useReactToPrint } from 'react-to-print';
+import { Trash2, FileDown, MoreVertical, Phone } from 'lucide-react';
+import { Message } from '../lib/types';
+import { cn } from '../lib/utils';
+
+export function ChatWindow({
+    phone,
+    onDeleted,
+}: {
+    phone: string;
+    onDeleted: () => void;
+}) {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [loading, setLoading] = useState(false);
+    const printRef = useRef<HTMLDivElement>(null);
+
+    const fetchMessages = async () => {
+        const res = await fetch(`/api/conversations/${phone}`);
+        const data = await res.json();
+        setMessages(data.messages || []);
+    };
+
+    useEffect(() => {
+        fetchMessages();
+        // Simple polling for live updates
+        const interval = setInterval(fetchMessages, 5000);
+        return () => clearInterval(interval);
+    }, [phone]);
+
+    const handleDelete = async () => {
+        if (!confirm('Tem certeza? Isso apagará o histórico e o índice.')) return;
+        await fetch(`/api/conversations/${phone}`, { method: 'DELETE' });
+        onDeleted();
+    };
+
+    const handlePrint = useReactToPrint({
+        contentRef: printRef as React.RefObject<Element>,
+        documentTitle: `chat-${phone}`,
+    });
+
+    return (
+        <div className="flex flex-col h-screen bg-slate-200">
+            {/* Header */}
+            <div className="h-16 bg-white border-b flex items-center justify-between px-6 shadow-sm z-10">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                        <Phone size={20} />
+                    </div>
+                    <div>
+                        <h2 className="font-bold text-slate-800">{phone}</h2>
+                        <span className="text-xs text-slate-500">Online via WhatsApp</span>
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => handlePrint()}
+                        className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"
+                    >
+                        <FileDown size={18} /> PDF
+                    </button>
+                    <button
+                        onClick={handleDelete}
+                        className="p-2 hover:bg-red-50 text-red-600 rounded-md flex items-center gap-2 text-sm font-medium"
+                    >
+                        <Trash2 size={18} /> Apagar
+                    </button>
+                </div>
+            </div>
+
+            {/* Messages Area */}
+            <div className="flex-1 overflow-y-auto p-6 bg-[#e5ddd5]" ref={printRef}>
+                <div className="flex flex-col gap-3 max-w-4xl mx-auto">
+                    {messages.map((msg, i) => (
+                        <div
+                            key={i}
+                            className={cn(
+                                'max-w-[70%] p-3 rounded-lg shadow-sm text-sm leading-relaxed relative break-words',
+                                msg.role === 'user' || msg.role === 'system'
+                                    // NOTE: In n8n 'User' is strictly the lead. 
+                                    // If logic parses 'User:' as user role, user messages are on LEFT (incoming).
+                                    // Logic parses 'Agent:' as agent role, agent messages are on RIGHT (outgoing).
+                                    // Adjust colors accordingly.
+                                    // Usually WhatsApp: Incoming (Left, White), Outgoing (Right, Green).
+                                    ? 'self-start bg-white text-slate-900 rounded-tl-none' // Incoming (User)
+                                    : 'self-end bg-[#dcf8c6] text-slate-900 rounded-tr-none' // Outgoing (Agent)
+                            )}
+                        >
+                            {/* If system message (e.g. timestamp), style differently */}
+                            {msg.role === 'system' ? (
+                                <div className="text-xs text-center text-slate-500 w-full italic bg-transparent shadow-none">
+                                    {msg.content}
+                                </div>
+                            ) : (
+                                msg.content
+                            )}
+
+                        </div>
+                    ))}
+                    {messages.length === 0 && (
+                        <div className="text-center mt-10 text-slate-500 bg-slate-100/50 p-2 rounded inline-block mx-auto">
+                            Nenhuma mensagem encontrada.
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
