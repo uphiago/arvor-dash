@@ -50,7 +50,7 @@ export function ChatWindow({
             {/* Header */}
             <div className="h-16 bg-white border-b flex items-center justify-between px-6 shadow-sm z-10">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                    <div className="w-10 h-10 rounded-full bg-[#224191] flex items-center justify-center text-white">
                         <Phone size={20} />
                     </div>
                     <div>

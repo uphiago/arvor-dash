@@ -39,7 +39,7 @@ export function Sidebar({
     return (
         <div className="w-80 border-r border-slate-200 h-screen flex flex-col bg-slate-50">
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-white">
-                <h1 className="font-bold text-slate-800">Leads Guetro</h1>
+                <h1 className="font-bold text-[#224191]">Leads Guetro</h1>
                 <button
                     onClick={() => fetchConversations(true)}
                     disabled={loading}
@@ -68,8 +68,8 @@ export function Sidebar({
                         key={phone}
                         onClick={() => onSelect(phone)}
                         className={cn(
-                            'p-4 border-b border-slate-100 cursor-pointer hover:bg-blue-50 transition-colors flex items-center gap-3',
-                            selectedPhone === phone && 'bg-blue-100 border-l-4 border-l-blue-500'
+                            'p-4 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors flex items-center gap-3',
+                            selectedPhone === phone && 'bg-blue-50 border-l-4 border-l-[#224191]'
                         )}
                     >
                         <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500">
