@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { Search, RotateCw, MessageSquare, Trash2 } from 'lucide-react';
-import { cn } from '../lib/utils'; // Assumes shadcn-like utils or standard clsx
+import { Search, RotateCw, MessageSquare, Trash2 } from 'lucide-react';
+import { cn, formatPhone } from '../lib/utils'; // Assumes shadcn-like utils or standard clsx
 
 export function Sidebar({
     onSelect,
@@ -57,7 +58,7 @@ export function Sidebar({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar telefone..."
-                        className="w-full pl-9 pr-4 py-2 bg-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full pl-9 pr-4 py-2 bg-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#224191]/20 transition-all"
                     />
                 </div>
             </div>
@@ -76,7 +77,7 @@ export function Sidebar({
                             <MessageSquare size={18} />
                         </div>
                         <div>
-                            <div className="font-semibold text-slate-800">{phone}</div>
+                            <div className="font-semibold text-slate-800">{formatPhone(phone)}</div>
                             <div className="text-xs text-slate-500">Ver conversa</div>
                         </div>
                     </div>
