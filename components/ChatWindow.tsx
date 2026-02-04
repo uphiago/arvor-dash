@@ -37,6 +37,7 @@ export function ChatWindow({
     };
 
     useEffect(() => {
+        setMessages([]);
         fetchMessages();
     }, [phone]);
 
