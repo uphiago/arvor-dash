@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 const N8N_URL = process.env.N8N_API_URL;
+const DELETE_PASS = process.env.DELETE_PASSWORD;
 
 export async function GET(
     request: Request,
@@ -30,6 +31,11 @@ export async function DELETE(
 ) {
     const { phone } = await params;
     if (!N8N_URL) return NextResponse.json({ error: 'Config Error' }, { status: 500 });
+
+    const password = request.headers.get('x-delete-password');
+    if (password !== DELETE_PASS) {
+        return NextResponse.json({ error: 'Senha incorreta' }, { status: 401 });
+    }
 
     try {
         await fetch(`${N8N_URL}?action=delete&phone=${phone}`, { cache: 'no-store' });

@@ -37,9 +37,19 @@ export function ChatWindow({
     }, [phone]);
 
     const handleDelete = async () => {
-        if (!confirm('Tem certeza? Isso apagará o histórico e o índice.')) return;
-        await fetch(`/api/conversations/${phone}`, { method: 'DELETE' });
-        onDeleted();
+        const password = prompt("Digite a senha para apagar:");
+        if (!password) return;
+
+        const res = await fetch(`/api/conversations/${phone}`, {
+            method: 'DELETE',
+            headers: { 'x-delete-password': password }
+        });
+
+        if (res.ok) {
+            onDeleted();
+        } else {
+            alert('Erro: Senha incorreta ou falha ao apagar.');
+        }
     };
 
     const handlePrint = useReactToPrint({
@@ -98,6 +108,14 @@ export function ChatWindow({
 
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-6 bg-[#e5ddd5]" ref={printRef}>
+                <div className="hidden print:block mb-8 border-b pb-4">
+                    <h1 className="text-2xl font-bold text-slate-800">Histórico de Conversa</h1>
+                    <div className="mt-2 text-sm text-slate-600">
+                        <p><strong>Telefone:</strong> {phone}</p>
+                        <p><strong>Gerado em:</strong> {new Date().toLocaleString('pt-BR')}</p>
+                    </div>
+                </div>
+
                 <div className="flex flex-col gap-3 max-w-4xl mx-auto">
                     {messages.map((msg, i) => (
                         <div
