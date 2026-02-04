@@ -4,9 +4,9 @@ const N8N_URL = process.env.N8N_API_URL;
 
 export async function GET(
     request: Request,
-    { params }: { params: { phone: string } }
+    { params }: { params: Promise<{ phone: string }> }
 ) {
-    const { phone } = params;
+    const { phone } = await params;
     if (!N8N_URL) return NextResponse.json({ error: 'Config Error' }, { status: 500 });
 
     try {
@@ -27,9 +27,9 @@ export async function GET(
 
 export async function DELETE(
     request: Request,
-    { params }: { params: { phone: string } }
+    { params }: { params: Promise<{ phone: string }> }
 ) {
-    const { phone } = params;
+    const { phone } = await params;
     if (!N8N_URL) return NextResponse.json({ error: 'Config Error' }, { status: 500 });
 
     try {
