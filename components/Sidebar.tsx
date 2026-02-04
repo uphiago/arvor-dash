@@ -62,17 +62,17 @@ export function Sidebar({
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto custom-scrollbar">
                 {filtered.map((phone) => (
                     <div
                         key={phone}
                         onClick={() => onSelect(phone)}
                         className={cn(
-                            'p-4 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors flex items-center gap-3',
-                            selectedPhone === phone && 'bg-blue-50 border-l-4 border-l-[#224191]'
+                            'p-4 border-b border-slate-100 cursor-pointer transition-all flex items-center gap-3 hover:bg-slate-100 hover:pl-5 active:scale-[0.99]',
+                            selectedPhone === phone && 'bg-blue-50 border-l-4 border-l-[#224191] pl-5'
                         )}
                     >
-                        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500">
+                        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-[#224191] group-hover:text-white transition-colors">
                             <MessageSquare size={18} />
                         </div>
                         <div>
