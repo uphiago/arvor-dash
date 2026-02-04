@@ -18,16 +18,23 @@ export function ChatWindow({
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
-        const res = await fetch(`/api/conversations/${phone}`);
-        const data = await res.json();
-        setMessages(data.messages || []);
+        console.log('Fetching messages for:', phone);
+        setLoading(true);
+        try {
+            const res = await fetch(`/api/conversations/${phone}`);
+            const data = await res.json();
+            console.log('Messages received:', data);
+            setMessages(data.messages || []);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
+        console.log('ChatWindow mounted or phone changed:', phone);
         fetchMessages();
-        // Simple polling for live updates
-        const interval = setInterval(fetchMessages, 5000);
-        return () => clearInterval(interval);
     }, [phone]);
 
     const handleDelete = async () => {
@@ -55,6 +62,13 @@ export function ChatWindow({
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => fetchMessages()}
+                        className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"
+                        title="Atualizar"
+                    >
+                        <RotateCw size={18} className={cn(loading && 'animate-spin')} /> Atualizar
+                    </button>
                     <button
                         onClick={() => handlePrint()}
                         className="p-2 hover:bg-slate-100 rounded-md text-slate-600 flex items-center gap-2 text-sm font-medium"

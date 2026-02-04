@@ -1,0 +1,262 @@
+{
+    "name": "Dashboard API Gateway",
+    "nodes": [
+        {
+            "parameters": {
+                "path": "dashboard-api",
+                "responseMode": "responseNode",
+                "options": {}
+            },
+            "id": "webhook",
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                460,
+                460
+            ]
+        },
+        {
+            "parameters": {
+                "dataType": "string",
+                "value1": "={{ $('Webhook').item.json.query.action }}",
+                "rules": {
+                    "rules": [
+                        {
+                            "value2": "list",
+                            "outputKey": "list"
+                        },
+                        {
+                            "value2": "history",
+                            "outputKey": "history"
+                        },
+                        {
+                            "value2": "delete",
+                            "outputKey": "delete"
+                        }
+                    ]
+                }
+            },
+            "id": "switch",
+            "name": "Route Action",
+            "type": "n8n-nodes-base.switch",
+            "typeVersion": 1,
+            "position": [
+                680,
+                460
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "keys",
+                "keyPattern": "guetro:*",
+                "propertyName": "custom_keys"
+            },
+            "id": "redis_list",
+            "name": "Redis Keys",
+            "type": "n8n-nodes-base.redis",
+            "typeVersion": 1,
+            "position": [
+                900,
+                260
+            ],
+            "credentials": {
+                "redis": {
+                    "id": "XEgswHywoUZbxYXO",
+                    "name": "Redis account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "key": "=guetro:{{ $('Webhook').item.json.query.phone }}",
+                "propertyName": "custom_messages",
+                "keyType": "list"
+            },
+            "id": "redis_history",
+            "name": "Redis Get List",
+            "type": "n8n-nodes-base.redis",
+            "typeVersion": 1,
+            "position": [
+                900,
+                460
+            ],
+            "credentials": {
+                "redis": {
+                    "id": "XEgswHywoUZbxYXO",
+                    "name": "Redis account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "delete",
+                "key": "=guetro:{{ $json.query.phone }}"
+            },
+            "id": "redis_delete",
+            "name": "Redis Del",
+            "type": "n8n-nodes-base.redis",
+            "typeVersion": 1,
+            "position": [
+                900,
+                660
+            ],
+            "credentials": {
+                "redis": {
+                    "id": "XEgswHywoUZbxYXO",
+                    "name": "Redis account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const data = items[0].json.custom_keys || items[0].json;\nconst webhookData = $('Webhook').item.json.query || {};\nconst keyNames = typeof data === 'object' ? Object.keys(data) : [];\n\n// Filter format 'guetro:NUMBER'\nconst phones = keyNames\n  .filter(k => k.startsWith('guetro:'))\n  .map(k => k.split(':')[1])\n  .filter(p => p && /^\\d+$/.test(p));\n\nconst uniquePhones = [...new Set(phones)].sort();\nreturn { phones: uniquePhones, debug: { actionReceived: webhookData.action, query: webhookData } };"
+            },
+            "id": "format_list",
+            "name": "Format List",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                260
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const raw = items[0].json.custom_messages || [];\nconst webhookData = $('Webhook').item.json.query || {};\nconst list = Array.isArray(raw) ? raw : [];\n\nconst messages = list.map((entry, i) => {\n  let role = 'system';\n  let content = entry;\n\n  if (typeof entry === 'string') {\n     if (entry.startsWith('User: ')) { role = 'user'; content = entry.substring(6); }\n     else if (entry.startsWith('Agent: ')) { role = 'agent'; content = entry.substring(7); }\n     else if (entry.startsWith('timestamp:')) { role = 'system'; }\n  }\n  \n  return { id: i, role, content };\n});\n\nreturn { messages, debug: { receivedPhone: webhookData.phone, rawRedis: raw, query: webhookData } };"
+            },
+            "id": "format_history",
+            "name": "Format History",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                460
+            ]
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={{ $json }}",
+                "options": {}
+            },
+            "id": "response",
+            "name": "Response",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                1340,
+                460
+            ]
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={ \"success\": true }",
+                "options": {}
+            },
+            "id": "response_del",
+            "name": "Response Del",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                1120,
+                660
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Route Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Route Action": {
+            "main": [
+                [
+                    {
+                        "node": "Redis Keys",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Redis Get List",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Redis Del",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Redis Keys": {
+            "main": [
+                [
+                    {
+                        "node": "Format List",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format List": {
+            "main": [
+                [
+                    {
+                        "node": "Response",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Redis Get List": {
+            "main": [
+                [
+                    {
+                        "node": "Format History",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format History": {
+            "main": [
+                [
+                    {
+                        "node": "Response",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Redis Del": {
+            "main": [
+                [
+                    {
+                        "node": "Response Del",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
