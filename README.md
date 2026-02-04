@@ -2,7 +2,7 @@
 
 Uma interface administrativa para visualizar e gerenciar conversas de leads do WhatsApp processadas pelo n8n e armazenadas no Redis.
 
-## 🏗 Arquitetura
+## Arquitetura
 
 O projeto foi desenhado para rodar em ambientes Serverless (Vercel) sem acesso direto à VPC/Firewall onde o Redis reside.
 
@@ -12,7 +12,7 @@ O projeto foi desenhado para rodar em ambientes Serverless (Vercel) sem acesso d
 - **Backend (Proxy)**: O Next.js não conecta no Redis. Ele chama um Webhook do n8n que atua como API Gateway.
 - **Dados**: Redis (Listas de mensagens e Chaves `guetro:*`).
 
-## 🚀 Como Rodar
+## Como Rodar
 
 ### 1. Configuração do n8n
 Este dashboard depende de um workflow do n8n para ler o Redis.
@@ -42,13 +42,13 @@ npm run dev
    - `AUTH_PASS`: Sua senha segura (ex: Guetro2026!).
 3. Deploy!
 
-## 🛠 Funcionalidades
+## Funcionalidades
 - [x] **Lista de Conversas**: Busca automática de chaves `guetro:*` via n8n.
 - [x] **Histórico de Chat**: Visualização estilo WhatsApp.
 - [x] **Exportar PDF**: Baixar histórico completo para report.
 - [x] **Apagar**: Remove a conversa do Redis e o índice.
 
-## 📁 Estrutura
+## Estrutura
 - `/app`: Páginas e APIs do Next.js.
 - `/components`: Sidebar, ChatWindow, etc.
 - `/lib`: Utilitários.
