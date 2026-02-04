@@ -45,6 +45,8 @@ npm run dev
 1. Importe este repositório na Vercel.
 2. Adicione a variável de ambiente:
    - `N8N_API_URL`: A URL do seu webhook n8n.
+   - `AUTH_USER`: Seu usuário de login (ex: Guetroseguros).
+   - `AUTH_PASS`: Sua senha segura (ex: Guetro2026!).
 3. Deploy!
 
 ## 🛠 Funcionalidades
