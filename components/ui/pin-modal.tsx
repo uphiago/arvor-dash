@@ -60,12 +60,15 @@ export function PinModal({ isOpen, onClose, onSubmit, error }: PinModalProps) {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in duration-150">
-            <div className="bg-white rounded-2xl p-6 w-80 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
+            <div className="bg-[#131929] border border-white/10 rounded-2xl p-6 w-80 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-lg font-bold text-slate-800">Digite o PIN</h2>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
-                        <X size={20} />
+                    <h2 className="text-base font-bold text-slate-100">Digite o PIN</h2>
+                    <button
+                        onClick={onClose}
+                        className="text-slate-500 hover:text-slate-300 hover:bg-white/5 p-1.5 rounded-lg transition-colors"
+                    >
+                        <X size={18} />
                     </button>
                 </div>
 
@@ -84,13 +87,13 @@ export function PinModal({ isOpen, onClose, onSubmit, error }: PinModalProps) {
                             value={digit}
                             onChange={(e) => handleChange(i, e.target.value)}
                             onKeyDown={(e) => handleKeyDown(i, e)}
-                            className="w-12 h-14 text-center text-2xl font-bold border-2 border-slate-200 rounded-xl focus:border-[#224191] focus:ring-2 focus:ring-[#224191]/20 outline-none transition-all"
+                            className="w-12 h-14 text-center text-2xl font-bold bg-[#0f172a] border border-white/10 text-slate-100 rounded-xl focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/30 outline-none transition-all"
                         />
                     ))}
                 </div>
 
                 {error && (
-                    <div className="text-red-500 text-sm text-center mb-4 animate-in fade-in duration-150">
+                    <div className="text-red-400 text-sm text-center mb-4 animate-in fade-in duration-150">
                         {error}
                     </div>
                 )}
@@ -98,7 +101,7 @@ export function PinModal({ isOpen, onClose, onSubmit, error }: PinModalProps) {
                 <button
                     onClick={handleSubmit}
                     disabled={pin.join('').length !== 4}
-                    className="w-full py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full py-3 bg-red-600 text-white rounded-xl text-sm font-medium hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     Confirmar Exclusão
                 </button>

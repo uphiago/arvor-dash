@@ -26,51 +26,66 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
-            <div className="w-full max-w-sm bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
-                <div className="flex flex-col items-center mb-8">
-                    <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4 text-[#224191]">
-                        <Lock size={32} />
-                    </div>
-                    <h1 className="text-2xl font-bold text-[#224191]">Acesso Restrito</h1>
-                    <p className="text-slate-500 text-sm mt-1">Dashborad Guetro Leads</p>
-                </div>
+        <div
+            className="min-h-screen flex items-center justify-center relative overflow-hidden"
+            style={{ background: 'radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #0d1117 55%)' }}
+        >
+            {/* Subtle grid overlay */}
+            <div
+                className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                style={{
+                    backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
+                    backgroundSize: '40px 40px',
+                }}
+            />
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                    <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Usuário</label>
-                        <input
-                            type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#224191]/20 focus:border-[#224191] outline-none transition-all"
-                            placeholder="Seu usuário"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Senha</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#224191]/20 focus:border-[#224191] outline-none transition-all"
-                            placeholder="••••••••"
-                        />
-                    </div>
-                    {error && (
-                        <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg text-center font-medium">
-                            {error}
+            <div className="w-full max-w-sm px-4 relative z-10">
+                <div className="bg-white/5 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl">
+                    <div className="flex flex-col items-center mb-8">
+                        <div className="w-14 h-14 bg-indigo-600/20 rounded-2xl flex items-center justify-center mb-4 text-indigo-400 ring-1 ring-indigo-500/30">
+                            <Lock size={26} />
                         </div>
-                    )}
-                    <button
-                        type="submit"
-                        className="w-full bg-[#224191] text-white py-3 rounded-lg hover:bg-[#1a3375] transition-colors font-medium shadow-lg shadow-blue-900/10 active:scale-[0.98]"
-                    >
-                        Entrar na Plataforma
-                    </button>
-                </form>
+                        <h1 className="text-xl font-bold text-white">Acesso Restrito</h1>
+                        <p className="text-slate-500 text-sm mt-1">Dashboard Guetro Leads</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                            <label className="block text-xs font-medium text-slate-400 mb-1.5">Usuário</label>
+                            <input
+                                type="text"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/40 outline-none transition-all"
+                                placeholder="Seu usuário"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-400 mb-1.5">Senha</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/40 outline-none transition-all"
+                                placeholder="••••••••"
+                            />
+                        </div>
+                        {error && (
+                            <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg text-center">
+                                {error}
+                            </div>
+                        )}
+                        <button
+                            type="submit"
+                            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-500 transition-colors text-sm font-medium shadow-lg shadow-indigo-900/30 active:scale-[0.98] mt-2"
+                        >
+                            Entrar na Plataforma
+                        </button>
+                    </form>
+                </div>
             </div>
-            <div className="absolute bottom-6 text-slate-400 text-xs">
+
+            <div className="absolute bottom-6 text-slate-700 text-xs">
                 &copy; 2026 Guetro Seguros
             </div>
         </div>
