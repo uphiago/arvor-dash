@@ -2,10 +2,11 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { FileDown, Phone, RotateCw, ArrowLeft } from 'lucide-react';
+import { FileDown, Phone, RotateCw, ArrowLeft, Trash2 } from 'lucide-react';
 import type { Lead, Message } from '../lib/types';
 import { cn, formatPhone, formatTime } from '../lib/utils';
 import { Skeleton } from './ui/skeleton';
+import { PinModal } from './ui/pin-modal';
 
 const STATUS_LABEL: Record<string, string> = {
     lead: 'Novo',
@@ -21,7 +22,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 export function ChatWindow({
     lead,
-    onDeleted: _onDeleted,
+    onDeleted,
     onBack
 }: {
     lead: Lead;
@@ -30,6 +31,9 @@ export function ChatWindow({
 }) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(false);
+    const [pinOpen, setPinOpen] = useState(false);
+    const [pinError, setPinError] = useState('');
+    const [deleting, setDeleting] = useState(false);
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
@@ -54,6 +58,29 @@ export function ChatWindow({
         contentRef: printRef as React.RefObject<Element>,
         documentTitle: `chat-${lead.wa_id}`,
     });
+
+    const handleDeleteSubmit = async (pin: string) => {
+        setDeleting(true);
+        setPinError('');
+        try {
+            const res = await fetch(`/api/leads/${lead.id}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin }),
+            });
+            if (res.status === 204) {
+                setPinOpen(false);
+                onDeleted();
+            } else {
+                const data = await res.json();
+                setPinError(data.error || 'Erro ao excluir');
+            }
+        } catch {
+            setPinError('Erro de conexão');
+        } finally {
+            setDeleting(false);
+        }
+    };
 
     const displayName = lead.nome || formatPhone(lead.wa_id);
     const waPhone = lead.wa_id.split('@')[0];
@@ -111,6 +138,13 @@ export function ChatWindow({
                     >
                         <FileDown size={15} /> <span className="hidden md:inline">PDF</span>
                     </button>
+                    <button
+                        onClick={() => { setPinError(''); setPinOpen(true); }}
+                        className="p-2 hover:bg-red-50 rounded-lg text-slate-300 hover:text-red-500 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        title="Excluir lead"
+                    >
+                        <Trash2 size={15} />
+                    </button>
                 </div>
             </div>
 
@@ -163,6 +197,14 @@ export function ChatWindow({
                     </>
                 )}
             </div>
+
+            <PinModal
+                isOpen={pinOpen}
+                onClose={() => setPinOpen(false)}
+                onSubmit={handleDeleteSubmit}
+                error={pinError}
+                loading={deleting}
+            />
         </div>
     );
 }

@@ -8,9 +8,10 @@ interface PinModalProps {
     onClose: () => void;
     onSubmit: (pin: string) => void;
     error?: string;
+    loading?: boolean;
 }
 
-export function PinModal({ isOpen, onClose, onSubmit, error }: PinModalProps) {
+export function PinModal({ isOpen, onClose, onSubmit, error, loading }: PinModalProps) {
     const [pin, setPin] = useState(['', '', '', '']);
     const inputRefs = [
         useRef<HTMLInputElement>(null),
@@ -100,10 +101,10 @@ export function PinModal({ isOpen, onClose, onSubmit, error }: PinModalProps) {
 
                 <button
                     onClick={handleSubmit}
-                    disabled={pin.join('').length !== 4}
+                    disabled={pin.join('').length !== 4 || loading}
                     className="w-full py-3 bg-red-600 text-white rounded-xl text-sm font-medium hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                    Confirmar Exclusão
+                    {loading ? 'Excluindo...' : 'Confirmar Exclusão'}
                 </button>
             </div>
         </div>
