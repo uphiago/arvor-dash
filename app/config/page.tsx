@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check } from 'lucide-react';
+import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check, User } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 type Tab = 'prompt' | 'settings' | 'corretores';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Setting {
     key: string;
@@ -37,7 +37,78 @@ interface CorretorForm {
 
 const EMPTY_FORM: CorretorForm = { nome: '', email: '', whatsapp: '', vendedor_id: '', foto_url: '' };
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// ─── Shared primitives ────────────────────────────────────────────────────────
+
+function Field({ label, value, onChange, placeholder, type = 'text', inputMode }: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    placeholder?: string;
+    type?: string;
+    inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+}) {
+    return (
+        <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">{label}</label>
+            <input
+                type={type}
+                value={value}
+                onChange={e => onChange(e.target.value)}
+                placeholder={placeholder}
+                inputMode={inputMode}
+                className="w-full px-3 py-2.5 text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 focus:border-indigo-500/30 transition-all"
+            />
+        </div>
+    );
+}
+
+function Stepper({ label, hint, value, onChange, unit = '', min = 1, max = 300 }: {
+    label: string;
+    hint: string;
+    value: number;
+    onChange: (v: number) => void;
+    unit?: string;
+    min?: number;
+    max?: number;
+}) {
+    return (
+        <div className="flex-1 bg-[#1e2433] border border-white/[0.08] rounded-xl p-4">
+            <p className="text-xs font-semibold text-slate-300 mb-0.5">{label}</p>
+            <p className="text-[11px] text-slate-500 mb-4 leading-snug">{hint}</p>
+            <div className="flex items-center justify-between gap-2">
+                <button
+                    type="button"
+                    onClick={() => onChange(Math.max(min, value - 1))}
+                    className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/[0.08] text-slate-400 hover:text-slate-200 flex items-center justify-center transition-colors text-base font-semibold select-none"
+                >−</button>
+                <span className="text-xl font-bold text-slate-100 tabular-nums">
+                    {value}
+                    {unit && <span className="text-xs font-normal text-slate-500 ml-0.5">{unit}</span>}
+                </span>
+                <button
+                    type="button"
+                    onClick={() => onChange(Math.min(max, value + 1))}
+                    className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/[0.08] text-slate-400 hover:text-slate-200 flex items-center justify-center transition-colors text-base font-semibold select-none"
+                >+</button>
+            </div>
+        </div>
+    );
+}
+
+function Avatar({ nome, foto_url, size = 'md' }: { nome: string; foto_url?: string | null; size?: 'sm' | 'md' }) {
+    const initials = nome.trim().split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+    const cls = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm';
+    return (
+        <div className={cn('rounded-full overflow-hidden bg-indigo-500/20 border border-white/[0.08] flex items-center justify-center font-semibold text-indigo-300 shrink-0', cls)}>
+            {foto_url
+                ? <img src={foto_url} alt={nome} className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+                : initials
+            }
+        </div>
+    );
+}
+
+// ─── PromptTab ────────────────────────────────────────────────────────────────
 
 function PromptTab() {
     const [prompt, setPrompt] = useState('');
@@ -99,46 +170,35 @@ function PromptTab() {
                     disabled={saving}
                     className={cn(
                         'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                        saved
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-indigo-600 text-white hover:bg-indigo-500'
+                        saved ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-500'
                     )}
                 >
-                    {saving ? <RotateCw size={15} className="animate-spin" /> : <Save size={15} />}
+                    {saving ? <RotateCw size={15} className="animate-spin" /> : saved ? <Check size={15} /> : <Save size={15} />}
                     {saved ? 'Salvo!' : 'Salvar'}
                 </button>
-            </div>
-
-            <div className="flex gap-3">
-                {([
-                    { label: 'Espera msg curta (s)', hint: 'msg com menos de N palavras', value: waitShort, set: setWaitShort },
-                    { label: 'Espera msg longa (s)', hint: 'msg com N palavras ou mais', value: waitLong, set: setWaitLong },
-                    { label: 'Min palavras (N)', hint: 'limiar curta vs longa', value: minPalavras, set: setMinPalavras },
-                ] as { label: string; hint: string; value: number; set: (v: number) => void }[]).map(f => (
-                    <div key={f.label} className="flex-1 bg-[#131929] border border-white/[0.07] rounded-xl p-3">
-                        <p className="text-xs font-medium text-slate-400 mb-0.5">{f.label}</p>
-                        <p className="text-xs text-slate-600 mb-2">{f.hint}</p>
-                        <input
-                            type="number"
-                            min={1}
-                            value={f.value}
-                            onChange={e => f.set(Number(e.target.value))}
-                            className="w-full px-2 py-1.5 text-sm bg-[#0f172a] border border-white/10 text-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
-                        />
-                    </div>
-                ))}
             </div>
 
             <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
-                className="flex-1 w-full font-mono text-sm bg-[#0d1117] text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500/30 min-h-[500px] border border-white/5"
+                className="flex-1 w-full font-mono text-sm bg-[#0d1117] text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500/30 min-h-[420px] border border-white/[0.07]"
                 spellCheck={false}
                 placeholder="Insira o prompt do bot aqui..."
             />
+
+            <div>
+                <p className="text-xs font-medium text-slate-500 mb-2 uppercase tracking-wide">Temporização do buffer</p>
+                <div className="flex gap-3">
+                    <Stepper label="Msg curta" hint="msg com menos de N palavras" value={waitShort} onChange={setWaitShort} unit="s" />
+                    <Stepper label="Msg longa" hint="msg com N palavras ou mais" value={waitLong} onChange={setWaitLong} unit="s" />
+                    <Stepper label="Min palavras" hint="limiar curta vs longa" value={minPalavras} onChange={setMinPalavras} max={50} />
+                </div>
+            </div>
         </div>
     );
 }
+
+// ─── SettingsTab ──────────────────────────────────────────────────────────────
 
 function SettingsTab() {
     const [settings, setSettings] = useState<Setting[]>([]);
@@ -178,10 +238,7 @@ function SettingsTab() {
     };
 
     if (loading) return <div className="p-8 text-slate-600 text-sm">Carregando...</div>;
-
-    if (settings.length === 0) {
-        return <div className="p-8 text-slate-600 text-sm">Nenhuma configuração encontrada.</div>;
-    }
+    if (settings.length === 0) return <div className="p-8 text-slate-600 text-sm">Nenhuma configuração encontrada.</div>;
 
     return (
         <div className="flex flex-col gap-4">
@@ -189,16 +246,16 @@ function SettingsTab() {
             <div className="flex flex-col gap-3">
                 {settings.map(s => {
                     const dirty = drafts[s.key] !== s.value;
-                    const isLong = s.value.length > 120;
+                    const isLong = (s.value?.length ?? 0) > 120;
                     return (
-                        <div key={s.key} className="bg-[#131929] border border-white/[0.07] rounded-xl p-4">
-                            <div className="flex items-start justify-between gap-2 mb-3">
-                                <div>
+                        <div key={s.key} className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-4">
+                            <div className="flex items-start justify-between gap-3 mb-3">
+                                <div className="min-w-0">
                                     <code className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded">
                                         {s.key}
                                     </code>
                                     {s.description && (
-                                        <p className="text-xs text-slate-500 mt-1.5">{s.description}</p>
+                                        <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{s.description}</p>
                                     )}
                                 </div>
                                 <button
@@ -210,12 +267,10 @@ function SettingsTab() {
                                             ? 'bg-emerald-600 text-white'
                                             : dirty
                                                 ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-                                                : 'bg-white/5 text-slate-600 cursor-not-allowed'
+                                                : 'bg-white/[0.04] text-slate-600 cursor-not-allowed'
                                     )}
                                 >
-                                    {saving[s.key]
-                                        ? <RotateCw size={12} className="animate-spin" />
-                                        : saved[s.key] ? <Check size={12} /> : <Save size={12} />}
+                                    {saving[s.key] ? <RotateCw size={12} className="animate-spin" /> : saved[s.key] ? <Check size={12} /> : <Save size={12} />}
                                     {saved[s.key] ? 'Salvo' : 'Salvar'}
                                 </button>
                             </div>
@@ -224,14 +279,14 @@ function SettingsTab() {
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
                                     rows={4}
-                                    className="w-full text-sm bg-[#0f172a] border border-white/[0.07] text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-indigo-500/30 font-mono placeholder:text-slate-600"
+                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-indigo-500/30 font-mono placeholder:text-slate-600"
                                 />
                             ) : (
                                 <input
                                     type="text"
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
-                                    className="w-full text-sm bg-[#0f172a] border border-white/[0.07] text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 placeholder:text-slate-600"
+                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
                                 />
                             )}
                         </div>
@@ -241,6 +296,8 @@ function SettingsTab() {
         </div>
     );
 }
+
+// ─── CorretoresTab ────────────────────────────────────────────────────────────
 
 function CorretoresTab() {
     const [corretores, setCorretores] = useState<Corretor[]>([]);
@@ -308,16 +365,9 @@ function CorretoresTab() {
             };
             const url = editTarget ? `/api/corretores/${editTarget.id}` : '/api/corretores';
             const method = editTarget ? 'PUT' : 'POST';
-            const res = await fetch(url, {
-                method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
+            const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
-            if (!res.ok) {
-                setFormError(data.error ?? 'Erro ao salvar.');
-                return;
-            }
+            if (!res.ok) { setFormError(data.error ?? 'Erro ao salvar.'); return; }
             load();
             closeForm();
         } finally {
@@ -340,42 +390,47 @@ function CorretoresTab() {
             {loading ? (
                 <div className="text-slate-600 text-sm">Carregando...</div>
             ) : (
-                <div className="bg-[#131929] border border-white/[0.07] rounded-xl overflow-hidden">
+                <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl overflow-hidden">
                     <table className="w-full text-sm">
-                        <thead className="bg-[#0f172a] border-b border-white/[0.07]">
+                        <thead className="bg-[#161d2e] border-b border-white/[0.07]">
                             <tr>
-                                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Nome</th>
-                                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">Email</th>
+                                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Corretor</th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">WhatsApp</th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Vendedor ID</th>
-                                <th className="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ativo</th>
-                                <th className="px-4 py-3" />
+                                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+                                <th className="px-4 py-3 w-10" />
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.04]">
                             {corretores.map(c => (
-                                <tr key={c.id} className="hover:bg-white/[0.03] transition-colors">
-                                    <td className="px-4 py-3 font-medium text-slate-200">{c.nome}</td>
-                                    <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{c.email}</td>
-                                    <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{c.whatsapp}</td>
-                                    <td className="px-4 py-3 text-slate-500 hidden lg:table-cell">
-                                        <code className="text-xs bg-white/5 px-1.5 py-0.5 rounded text-slate-400">{c.vendedor_id}</code>
+                                <tr key={c.id} className="hover:bg-white/[0.02] transition-colors">
+                                    <td className="px-4 py-3">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar nome={c.nome} foto_url={c.foto_url} size="sm" />
+                                            <div className="min-w-0">
+                                                <p className="font-medium text-slate-200 truncate">{c.nome}</p>
+                                                <p className="text-xs text-slate-500 truncate">{c.email}</p>
+                                            </div>
+                                        </div>
                                     </td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="px-4 py-3 text-slate-500 text-xs hidden md:table-cell">{c.whatsapp}</td>
+                                    <td className="px-4 py-3 hidden lg:table-cell">
+                                        <code className="text-xs bg-white/5 px-1.5 py-0.5 rounded text-slate-500">{c.vendedor_id}</code>
+                                    </td>
+                                    <td className="px-4 py-3">
                                         <button
                                             onClick={() => toggleAtivo(c)}
                                             disabled={togglingId === c.id}
                                             className={cn(
-                                                'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none',
-                                                c.ativo ? 'bg-emerald-500' : 'bg-white/10',
-                                                togglingId === c.id && 'opacity-50'
+                                                'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all',
+                                                c.ativo
+                                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
+                                                    : 'bg-white/[0.04] text-slate-500 border-white/[0.08] hover:bg-white/[0.08]',
+                                                togglingId === c.id && 'opacity-40 cursor-not-allowed'
                                             )}
-                                            title={c.ativo ? 'Desativar' : 'Ativar'}
                                         >
-                                            <span className={cn(
-                                                'inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform',
-                                                c.ativo ? 'translate-x-4' : 'translate-x-1'
-                                            )} />
+                                            <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-emerald-400' : 'bg-slate-600')} />
+                                            {togglingId === c.id ? '...' : c.ativo ? 'Ativo' : 'Inativo'}
                                         </button>
                                     </td>
                                     <td className="px-4 py-3 text-right">
@@ -384,14 +439,14 @@ function CorretoresTab() {
                                             className="p-1.5 text-slate-600 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-md transition-colors"
                                             title="Editar"
                                         >
-                                            <Pencil size={15} />
+                                            <Pencil size={14} />
                                         </button>
                                     </td>
                                 </tr>
                             ))}
                             {corretores.length === 0 && (
                                 <tr>
-                                    <td colSpan={6} className="px-4 py-8 text-center text-slate-600">
+                                    <td colSpan={5} className="px-4 py-10 text-center text-slate-600">
                                         Nenhum corretor cadastrado.
                                     </td>
                                 </tr>
@@ -401,69 +456,62 @@ function CorretoresTab() {
                 </div>
             )}
 
-            {/* Form Modal */}
+            {/* Modal */}
             {formOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-                    <div className="bg-[#131929] border border-white/10 rounded-2xl shadow-2xl w-full max-w-md">
-                        <div className="flex items-center justify-between p-5 border-b border-white/[0.07]">
-                            <h3 className="font-bold text-slate-100">
-                                {editTarget ? 'Editar Corretor' : 'Novo Corretor'}
-                            </h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+                    <div className="bg-[#1a2030] border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-md">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07]">
+                            <h3 className="font-bold text-slate-100">{editTarget ? 'Editar Corretor' : 'Novo Corretor'}</h3>
                             <button onClick={closeForm} className="p-1.5 text-slate-500 hover:text-slate-300 hover:bg-white/5 rounded-lg transition-colors">
-                                <X size={18} />
+                                <X size={17} />
                             </button>
                         </div>
                         <form onSubmit={submitForm} className="p-5 flex flex-col gap-4">
-                            <Field label="Nome *" value={form.nome} onChange={v => setForm(p => ({ ...p, nome: v }))} placeholder="João Silva" />
+                            {/* Avatar preview + nome */}
+                            <div className="flex items-center gap-3">
+                                <div className="w-14 h-14 rounded-full overflow-hidden bg-indigo-500/10 border border-white/[0.08] flex items-center justify-center text-lg font-bold text-indigo-300 shrink-0">
+                                    {form.foto_url
+                                        ? <img src={form.foto_url} alt="" className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+                                        : (form.nome.charAt(0)?.toUpperCase() || <User size={20} className="text-indigo-400/50" />)
+                                    }
+                                </div>
+                                <div className="flex-1">
+                                    <Field label="Nome *" value={form.nome} onChange={v => setForm(p => ({ ...p, nome: v }))} placeholder="João Silva" />
+                                </div>
+                            </div>
+
                             <Field label="Email *" type="email" value={form.email} onChange={v => setForm(p => ({ ...p, email: v }))} placeholder="joao@guetro.com.br" />
-                            <Field
-                                label="WhatsApp * (somente dígitos)"
-                                value={form.whatsapp}
-                                onChange={v => setForm(p => ({ ...p, whatsapp: v.replace(/\D/g, '') }))}
-                                placeholder="5511999887766"
-                                inputMode="numeric"
-                            />
-                            <Field label="Vendedor ID *" value={form.vendedor_id} onChange={v => setForm(p => ({ ...p, vendedor_id: v }))} placeholder="ID no Painel do Corretor" />
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <Field
+                                    label="WhatsApp *"
+                                    value={form.whatsapp}
+                                    onChange={v => setForm(p => ({ ...p, whatsapp: v.replace(/\D/g, '') }))}
+                                    placeholder="5511999887766"
+                                    inputMode="numeric"
+                                />
+                                <Field label="Vendedor ID *" value={form.vendedor_id} onChange={v => setForm(p => ({ ...p, vendedor_id: v }))} placeholder="UUID do Painel" />
+                            </div>
+
                             <Field label="URL da Foto" value={form.foto_url} onChange={v => setForm(p => ({ ...p, foto_url: v }))} placeholder="https://..." />
+
                             {formError && (
-                                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg">{formError}</div>
+                                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-lg">{formError}</div>
                             )}
+
                             <div className="flex gap-3 pt-1">
-                                <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-white/10 text-slate-400 rounded-lg text-sm font-medium hover:bg-white/5 transition-colors">
+                                <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-white/[0.08] text-slate-400 rounded-lg text-sm font-medium hover:bg-white/5 transition-colors">
                                     Cancelar
                                 </button>
                                 <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors flex items-center justify-center gap-2">
                                     {formSaving && <RotateCw size={14} className="animate-spin" />}
-                                    {editTarget ? 'Salvar alterações' : 'Cadastrar'}
+                                    {editTarget ? 'Salvar' : 'Cadastrar'}
                                 </button>
                             </div>
                         </form>
                     </div>
                 </div>
             )}
-        </div>
-    );
-}
-
-function Field({ label, value, onChange, placeholder, type = 'text', inputMode }: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    placeholder?: string;
-    type?: string;
-    inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
-}) {
-    return (
-        <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">{label}</label>
-            <input
-                type={type}
-                value={value}
-                onChange={e => onChange(e.target.value)}
-                placeholder={placeholder}
-                inputMode={inputMode}
-                className="w-full px-3 py-2.5 text-sm bg-[#0f172a] border border-white/10 text-slate-200 rounded-lg placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 focus:border-indigo-500/40 transition-all"
-            />
         </div>
     );
 }
@@ -481,8 +529,7 @@ export default function ConfigPage() {
 
     return (
         <div className="min-h-screen bg-[#0d1117] flex flex-col">
-            {/* Header */}
-            <div className="bg-[#0f172a] border-b border-white/5 px-6 py-3.5 flex items-center gap-4">
+            <div className="bg-[#111827] border-b border-white/[0.06] px-6 py-3.5 flex items-center gap-4">
                 <Link
                     href="/"
                     className="flex items-center gap-2 text-slate-500 hover:text-indigo-400 text-sm font-medium transition-colors"
@@ -490,11 +537,10 @@ export default function ConfigPage() {
                     <ArrowLeft size={15} /> Voltar
                 </Link>
                 <div className="h-4 w-px bg-white/10" />
-                <h1 className="font-semibold text-indigo-400 text-sm">Configurações — Guetro</h1>
+                <h1 className="font-semibold text-slate-300 text-sm">Configurações — Guetro</h1>
             </div>
 
-            {/* Tabs */}
-            <div className="bg-[#0f172a] border-b border-white/5 px-6">
+            <div className="bg-[#111827] border-b border-white/[0.06] px-6">
                 <div className="flex gap-1">
                     {TABS.map(t => (
                         <button
@@ -504,7 +550,7 @@ export default function ConfigPage() {
                                 'px-4 py-3 text-sm font-medium border-b-2 transition-colors',
                                 tab === t.id
                                     ? 'border-indigo-500 text-indigo-400'
-                                    : 'border-transparent text-slate-600 hover:text-slate-300'
+                                    : 'border-transparent text-slate-500 hover:text-slate-300'
                             )}
                         >
                             {t.label}
@@ -513,7 +559,6 @@ export default function ConfigPage() {
                 </div>
             </div>
 
-            {/* Content */}
             <div className="flex-1 p-6 max-w-4xl w-full mx-auto">
                 {tab === 'prompt' && <PromptTab />}
                 {tab === 'settings' && <SettingsTab />}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, RotateCw, MessageSquare, Settings } from 'lucide-react';
+import { Search, RotateCw, Settings } from 'lucide-react';
 import { cn, formatPhone } from '../lib/utils';
 import type { Lead } from '../lib/types';
 
@@ -101,8 +101,13 @@ export function Sidebar({
                             selectedLead?.id === lead.id && 'bg-indigo-600/10 border-l-2 border-l-indigo-500 pl-[14px]'
                         )}
                     >
-                        <div className="w-9 h-9 rounded-full bg-white/5 border border-white/5 flex items-center justify-center text-slate-600 shrink-0">
-                            <MessageSquare size={16} />
+                        <div className={cn(
+                            'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border',
+                            lead.status === 'qualificado' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' :
+                            lead.status === 'frio'        ? 'bg-slate-700/50 text-slate-500 border-white/[0.06]' :
+                                                           'bg-amber-500/15 text-amber-400 border-amber-500/20'
+                        )}>
+                            {(lead.nome || lead.wa_id).charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
