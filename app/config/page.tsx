@@ -422,7 +422,7 @@ function CorretoresTab() {
                                             onClick={() => toggleAtivo(c)}
                                             disabled={togglingId === c.id}
                                             className={cn(
-                                                'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all',
+                                                'flex items-center justify-center gap-1.5 w-20 py-1 rounded-lg text-xs font-semibold border transition-all',
                                                 c.ativo
                                                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
                                                     : 'bg-white/[0.04] text-slate-500 border-white/[0.08] hover:bg-white/[0.08]',
