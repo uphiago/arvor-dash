@@ -111,9 +111,9 @@ function PromptTab() {
 
             <div className="flex gap-3">
                 {([
-                    { label: 'Wait curto (s)', hint: 'msg < min palavras', value: waitShort, set: setWaitShort },
-                    { label: 'Wait longo (s)', hint: 'msg ≥ min palavras', value: waitLong, set: setWaitLong },
-                    { label: 'Min palavras', hint: 'threshold curto/longo', value: minPalavras, set: setMinPalavras },
+                    { label: 'Espera msg curta (s)', hint: 'msg com menos de N palavras', value: waitShort, set: setWaitShort },
+                    { label: 'Espera msg longa (s)', hint: 'msg com N palavras ou mais', value: waitLong, set: setWaitLong },
+                    { label: 'Min palavras (N)', hint: 'limiar curta vs longa', value: minPalavras, set: setMinPalavras },
                 ] as { label: string; hint: string; value: number; set: (v: number) => void }[]).map(f => (
                     <div key={f.label} className="flex-1 bg-[#131929] border border-white/[0.07] rounded-xl p-3">
                         <p className="text-xs font-medium text-slate-400 mb-0.5">{f.label}</p>
