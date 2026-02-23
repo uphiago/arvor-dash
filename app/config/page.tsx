@@ -41,6 +41,9 @@ const EMPTY_FORM: CorretorForm = { nome: '', email: '', whatsapp: '', vendedor_i
 
 function PromptTab() {
     const [prompt, setPrompt] = useState('');
+    const [waitShort, setWaitShort] = useState(20);
+    const [waitLong, setWaitLong] = useState(10);
+    const [minPalavras, setMinPalavras] = useState(3);
     const [atualizado_em, setAtualizadoEm] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -49,7 +52,13 @@ function PromptTab() {
     useEffect(() => {
         fetch('/api/config/prompt')
             .then(r => r.json())
-            .then(d => { setPrompt(d.prompt ?? ''); setAtualizadoEm(d.atualizado_em ?? null); })
+            .then(d => {
+                setPrompt(d.prompt ?? '');
+                setWaitShort(d.wait_short ?? 20);
+                setWaitLong(d.wait_long ?? 10);
+                setMinPalavras(d.min_palavras ?? 3);
+                setAtualizadoEm(d.atualizado_em ?? null);
+            })
             .finally(() => setLoading(false));
     }, []);
 
@@ -60,7 +69,7 @@ function PromptTab() {
             const res = await fetch('/api/config/prompt', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt }),
+                body: JSON.stringify({ prompt, wait_short: waitShort, wait_long: waitLong, min_palavras: minPalavras }),
             });
             if (res.ok) {
                 setSaved(true);
@@ -99,6 +108,27 @@ function PromptTab() {
                     {saved ? 'Salvo!' : 'Salvar'}
                 </button>
             </div>
+
+            <div className="flex gap-3">
+                {([
+                    { label: 'Wait curto (s)', hint: 'msg < min palavras', value: waitShort, set: setWaitShort },
+                    { label: 'Wait longo (s)', hint: 'msg ≥ min palavras', value: waitLong, set: setWaitLong },
+                    { label: 'Min palavras', hint: 'threshold curto/longo', value: minPalavras, set: setMinPalavras },
+                ] as { label: string; hint: string; value: number; set: (v: number) => void }[]).map(f => (
+                    <div key={f.label} className="flex-1 bg-[#131929] border border-white/[0.07] rounded-xl p-3">
+                        <p className="text-xs font-medium text-slate-400 mb-0.5">{f.label}</p>
+                        <p className="text-xs text-slate-600 mb-2">{f.hint}</p>
+                        <input
+                            type="number"
+                            min={1}
+                            value={f.value}
+                            onChange={e => f.set(Number(e.target.value))}
+                            className="w-full px-2 py-1.5 text-sm bg-[#0f172a] border border-white/10 text-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                        />
+                    </div>
+                ))}
+            </div>
+
             <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
