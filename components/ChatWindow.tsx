@@ -139,14 +139,14 @@ export function ChatWindow({
                         href={`https://wa.me/${waPhone}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 hover:bg-emerald-50 text-emerald-600 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="select-none p-2 hover:bg-emerald-50 text-emerald-600 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Abrir no WhatsApp"
                     >
                         <Phone size={15} /> <span className="hidden md:inline">WhatsApp</span>
                     </a>
                     <button
                         onClick={fetchMessages}
-                        className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="select-none p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Atualizar"
                     >
                         <RotateCw size={15} className={cn(loading && 'animate-spin')} />
@@ -154,7 +154,7 @@ export function ChatWindow({
                     </button>
                     <button
                         onClick={() => handlePrint()}
-                        className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="select-none p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
                     >
                         <FileDown size={15} /> <span className="hidden md:inline">PDF</span>
                     </button>
