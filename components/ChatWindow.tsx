@@ -86,9 +86,9 @@ export function ChatWindow({
     const waPhone = lead.wa_id.split('@')[0];
 
     return (
-        <div className="flex flex-col h-screen bg-slate-50 animate-in fade-in duration-200">
+        <div className="flex flex-col h-dvh min-h-dvh bg-slate-50 animate-in fade-in duration-200">
             {/* Header */}
-            <div className="h-14 bg-white border-b border-slate-100 flex items-center justify-between px-4 md:px-5 shadow-sm z-10 shrink-0">
+            <div className="min-h-14 bg-white border-b border-slate-100 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                     <button onClick={onBack} className="md:hidden text-slate-400 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0">
                         <ArrowLeft size={18} />
@@ -114,7 +114,7 @@ export function ChatWindow({
                         </span>
                     </div>
                 </div>
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex items-center gap-0.5 shrink-0 pl-2">
                     <a
                         href={`https://wa.me/${waPhone}`}
                         target="_blank"
@@ -149,7 +149,7 @@ export function ChatWindow({
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-5 custom-scrollbar" ref={printRef}>
+            <div className="flex-1 overflow-y-auto px-3 py-4 md:px-4 md:py-5 custom-scrollbar" ref={printRef}>
                 {loading && messages.length === 0 ? (
                     <div className="flex flex-col gap-3 max-w-3xl mx-auto">
                         <div className="self-start"><Skeleton className="h-12 w-48 rounded-2xl bg-slate-200" /></div>
@@ -174,7 +174,7 @@ export function ChatWindow({
                                 <div
                                     key={msg.id || i}
                                     className={cn(
-                                        'max-w-[72%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm',
+                                        'max-w-[88%] md:max-w-[72%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm',
                                         msg.role === 'user'
                                             ? 'self-start bg-white border border-slate-100 text-slate-900'
                                             : 'self-end bg-indigo-50 border border-indigo-100 text-slate-900'

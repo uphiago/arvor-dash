@@ -18,6 +18,13 @@ const STATUS_STYLE: Record<string, string> = {
     frio: 'bg-slate-700 text-slate-400',
 };
 
+const STATUS_FILTERS = [
+    { value: 'all', label: 'Todos' },
+    { value: 'lead', label: 'Novo' },
+    { value: 'qualificado', label: 'Qualificado' },
+    { value: 'frio', label: 'Frio' },
+] as const;
+
 export function Sidebar({
     onSelect,
     selectedLead,
@@ -30,6 +37,8 @@ export function Sidebar({
     const [leads, setLeads] = useState<Lead[]>([]);
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState<(typeof STATUS_FILTERS)[number]['value']>('all');
+    const [corretorFilter, setCorretorFilter] = useState('all');
 
     const fetchLeads = async () => {
         setLoading(true);
@@ -46,19 +55,33 @@ export function Sidebar({
 
     useEffect(() => { fetchLeads(); }, [refreshTrigger]);
 
-    const filtered = leads.filter((l) => {
+    const corretorOptions = leads.reduce<{ value: string; label: string }[]>((acc, lead) => {
+        const value = lead.corretor_id ?? '__none__';
+        if (acc.some((item) => item.value === value)) return acc;
+        acc.push({ value, label: lead.corretor_nome?.trim() || 'Sem corretor' });
+        return acc;
+    }, []);
+
+    const filtered = leads.filter((lead) => {
+        if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
+        if (corretorFilter !== 'all') {
+            if (corretorFilter === '__none__' && lead.corretor_id) return false;
+            if (corretorFilter !== '__none__' && lead.corretor_id !== corretorFilter) return false;
+        }
         if (!search) return true;
+
         const term = search.toLowerCase();
         return (
-            (l.nome || '').toLowerCase().includes(term) ||
-            l.wa_id.includes(search) ||
-            (l.telefone || '').includes(search)
+            (lead.nome || '').toLowerCase().includes(term) ||
+            lead.wa_id.includes(search) ||
+            (lead.telefone || '').includes(search) ||
+            (lead.corretor_nome || '').toLowerCase().includes(term)
         );
     });
 
     return (
-        <div className="w-full md:w-80 h-screen flex flex-col bg-[#111827]">
-            <div className="px-4 py-3.5 border-b border-white/5 flex justify-between items-center bg-[#0f172a]">
+        <div className="w-full md:w-80 lg:w-[23rem] h-dvh min-h-dvh flex flex-col bg-[#111827]">
+            <div className="px-4 py-3.5 border-b border-white/5 flex justify-between items-center bg-[#0f172a] shrink-0">
                 <h1 className="font-semibold text-indigo-400 tracking-tight text-sm">Guetro Leads</h1>
                 <div className="flex items-center gap-0.5">
                     <button
@@ -79,7 +102,7 @@ export function Sidebar({
                 </div>
             </div>
 
-            <div className="px-3 py-2.5 bg-[#0f172a] border-b border-white/5">
+            <div className="px-3 py-2.5 bg-[#0f172a] border-b border-white/5 shrink-0">
                 <div className="relative">
                     <Search className="absolute left-3 top-2.5 text-slate-600" size={14} />
                     <input
@@ -88,6 +111,39 @@ export function Sidebar({
                         placeholder="Buscar por nome ou telefone..."
                         className="w-full pl-8 pr-4 py-2 bg-white/5 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all"
                     />
+                </div>
+                <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {STATUS_FILTERS.map((option) => (
+                        <button
+                            key={option.value}
+                            onClick={() => setStatusFilter(option.value)}
+                            className={cn(
+                                'rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors',
+                                statusFilter === option.value
+                                    ? 'border-indigo-500/70 bg-indigo-500/20 text-indigo-300'
+                                    : 'border-white/10 bg-white/5 text-slate-500 hover:text-slate-300'
+                            )}
+                        >
+                            {option.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="mt-2">
+                    <select
+                        value={corretorFilter}
+                        onChange={(e) => setCorretorFilter(e.target.value)}
+                        className="w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                    >
+                        <option value="all">Todos os corretores</option>
+                        {corretorOptions.map((corretor) => (
+                            <option key={corretor.value} value={corretor.value}>
+                                {corretor.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className="mt-2 text-[11px] text-slate-500">
+                    Exibindo {filtered.length} de {leads.length} leads
                 </div>
             </div>
 

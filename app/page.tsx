@@ -16,15 +16,15 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="flex h-screen w-full overflow-hidden">
-            <div className={cn("w-full md:w-auto h-full", selectedLead ? "hidden md:block" : "block")}>
+        <div className="flex h-dvh min-h-dvh w-full overflow-hidden bg-[#0d1117]">
+            <div className={cn("h-full w-full md:w-auto", selectedLead ? "hidden md:block" : "block")}>
                 <Sidebar
                     onSelect={setSelectedLead}
                     selectedLead={selectedLead}
                     refreshTrigger={refreshKey}
                 />
             </div>
-            <main className={cn("flex-1 h-full w-full", !selectedLead ? "hidden md:block" : "block")}>
+            <main className={cn("h-full w-full flex-1", !selectedLead ? "hidden md:block" : "block")}>
                 {selectedLead ? (
                     <ChatWindow
                         lead={selectedLead}
@@ -32,7 +32,7 @@ export default function Dashboard() {
                         onBack={() => setSelectedLead(null)}
                     />
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center bg-[#0d1117]">
+                    <div className="flex h-full flex-col items-center justify-center bg-[#0d1117] px-6 text-center">
                         <div className="w-14 h-14 bg-white/5 rounded-2xl border border-white/[0.07] mb-4 flex items-center justify-center">
                             <svg className="w-7 h-7 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
