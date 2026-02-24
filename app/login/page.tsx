@@ -87,7 +87,7 @@ export default function LoginPage() {
                     </form>
                     <div
                         className={cn(
-                            'pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 rounded-lg border px-3 py-1.5 text-center text-[11px] font-medium shadow-lg transition-all duration-200 min-w-[170px]',
+                            'pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-8 rounded-lg border px-3 py-1.5 text-center text-[11px] font-medium shadow-lg transition-all duration-200 min-w-[170px]',
                             error
                                 ? 'translate-y-0 opacity-100 bg-red-500/95 border-red-400 text-white'
                                 : 'translate-y-1 opacity-0 bg-transparent border-transparent text-transparent'
