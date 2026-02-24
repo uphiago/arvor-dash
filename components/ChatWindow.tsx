@@ -15,9 +15,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-    lead: 'bg-amber-100 text-amber-700',
-    qualificado: 'bg-emerald-100 text-emerald-700',
-    frio: 'bg-slate-100 text-slate-500',
+    lead: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+    qualificado: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    frio: 'bg-slate-700/60 text-slate-300 border border-slate-600',
 };
 
 export function ChatWindow({
@@ -86,19 +86,19 @@ export function ChatWindow({
     const waPhone = lead.wa_id.split('@')[0];
 
     return (
-        <div className="flex flex-col h-full min-h-0 bg-slate-50 animate-in fade-in duration-200">
+        <div className="flex flex-col h-full min-h-0 bg-gradient-to-b from-slate-900 to-slate-950 animate-in fade-in duration-200">
             {/* Header */}
-            <div className="min-h-14 bg-white border-b border-slate-100 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0">
+            <div className="min-h-14 glass-surface border-b border-slate-700/70 flex items-center justify-between px-3 py-2 md:px-5 z-10 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
-                    <button onClick={onBack} className="md:hidden text-slate-400 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0">
+                    <button onClick={onBack} className="md:hidden text-slate-400 hover:bg-slate-800 p-2 rounded-full transition-colors shrink-0">
                         <ArrowLeft size={18} />
                     </button>
-                    <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-indigo-600/80 border border-indigo-400/30 flex items-center justify-center text-white shrink-0">
                         <Phone size={17} />
                     </div>
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                            <h2 className="font-semibold text-slate-800 text-sm truncate">{displayName}</h2>
+                            <h2 className="font-semibold text-slate-100 text-sm truncate">{displayName}</h2>
                             {lead.status && STATUS_LABEL[lead.status] && (
                                 <span className={cn(
                                     'text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase shrink-0',
@@ -119,14 +119,14 @@ export function ChatWindow({
                         href={`https://wa.me/${waPhone}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 hover:bg-green-50 text-green-600 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="p-2 hover:bg-emerald-500/10 text-emerald-300 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Abrir no WhatsApp"
                     >
                         <Phone size={15} /> <span className="hidden md:inline">WhatsApp</span>
                     </a>
                     <button
                         onClick={fetchMessages}
-                        className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Atualizar"
                     >
                         <RotateCw size={15} className={cn(loading && 'animate-spin')} />
@@ -134,13 +134,13 @@ export function ChatWindow({
                     </button>
                     <button
                         onClick={() => handlePrint()}
-                        className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
                     >
                         <FileDown size={15} /> <span className="hidden md:inline">PDF</span>
                     </button>
                     <button
                         onClick={() => { setPinError(''); setPinOpen(true); }}
-                        className="p-2 hover:bg-red-50 rounded-lg text-slate-300 hover:text-red-500 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="p-2 hover:bg-red-500/10 rounded-lg text-slate-300 hover:text-red-400 flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Excluir lead"
                     >
                         <Trash2 size={15} />
@@ -152,16 +152,16 @@ export function ChatWindow({
             <div className="flex-1 overflow-y-auto px-3 py-4 md:px-4 md:py-5 custom-scrollbar" ref={printRef}>
                 {loading && messages.length === 0 ? (
                     <div className="flex flex-col gap-3 max-w-3xl mx-auto">
-                        <div className="self-start"><Skeleton className="h-12 w-48 rounded-2xl bg-slate-200" /></div>
-                        <div className="self-end"><Skeleton className="h-20 w-64 rounded-2xl bg-indigo-100" /></div>
-                        <div className="self-start"><Skeleton className="h-8 w-36 rounded-2xl bg-slate-200" /></div>
-                        <div className="self-end"><Skeleton className="h-14 w-52 rounded-2xl bg-indigo-100" /></div>
+                        <div className="self-start"><Skeleton className="h-12 w-48 rounded-2xl bg-slate-800" /></div>
+                        <div className="self-end"><Skeleton className="h-20 w-64 rounded-2xl bg-indigo-900/40" /></div>
+                        <div className="self-start"><Skeleton className="h-8 w-36 rounded-2xl bg-slate-800" /></div>
+                        <div className="self-end"><Skeleton className="h-14 w-52 rounded-2xl bg-indigo-900/40" /></div>
                     </div>
                 ) : (
                     <>
                         <div className="hidden print:block mb-8 border-b pb-4">
-                            <h1 className="text-2xl font-bold text-slate-800">Histórico de Conversa</h1>
-                            <div className="mt-2 text-sm text-slate-600">
+                            <h1 className="text-2xl font-bold text-slate-200">Histórico de Conversa</h1>
+                            <div className="mt-2 text-sm text-slate-400">
                                 <p><strong>Lead:</strong> {displayName}</p>
                                 <p><strong>WhatsApp:</strong> {formatPhone(lead.wa_id)}</p>
                                 {lead.corretor_nome && <p><strong>Corretor:</strong> {lead.corretor_nome}</p>}
@@ -176,8 +176,8 @@ export function ChatWindow({
                                     className={cn(
                                         'max-w-[88%] md:max-w-[72%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm',
                                         msg.role === 'user'
-                                            ? 'self-start bg-white border border-slate-100 text-slate-900'
-                                            : 'self-end bg-indigo-50 border border-indigo-100 text-slate-900'
+                                            ? 'self-start glass-surface text-slate-100'
+                                            : 'self-end bg-indigo-500/15 border border-indigo-500/35 text-slate-100'
                                     )}
                                 >
                                     <span>{msg.content}</span>
@@ -189,7 +189,7 @@ export function ChatWindow({
                                 </div>
                             ))}
                             {messages.length === 0 && !loading && (
-                                <div className="text-center mt-16 text-slate-400 text-sm">
+                                <div className="text-center mt-16 text-slate-500 text-sm">
                                     Nenhuma mensagem encontrada.
                                 </div>
                             )}

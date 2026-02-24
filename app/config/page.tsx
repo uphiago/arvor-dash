@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check, User } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check, User, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 type Tab = 'prompt' | 'settings' | 'corretores';
@@ -575,6 +576,19 @@ const TABS: { id: Tab; label: string }[] = [
 
 export default function ConfigPage() {
     const [tab, setTab] = useState<Tab>('prompt');
+    const [loggingOut, setLoggingOut] = useState(false);
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        setLoggingOut(true);
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            router.push('/login');
+            router.refresh();
+        } finally {
+            setLoggingOut(false);
+        }
+    };
 
     return (
         <div className="h-full min-h-full bg-[#0d1117] flex flex-col">
@@ -587,6 +601,16 @@ export default function ConfigPage() {
                 </Link>
                 <div className="h-4 w-px bg-white/10" />
                 <h1 className="font-semibold text-slate-300 text-sm truncate">Configurações — Guetro</h1>
+                <div className="ml-auto" />
+                <button
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:border-slate-600 hover:bg-slate-800 transition-colors disabled:opacity-60"
+                    title="Sair"
+                >
+                    {loggingOut ? <RotateCw size={13} className="animate-spin" /> : <LogOut size={13} />}
+                    Sair
+                </button>
             </div>
 
             <div className="bg-[#111827] border-b border-white/[0.06] px-2 sm:px-6">
