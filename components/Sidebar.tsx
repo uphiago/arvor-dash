@@ -13,9 +13,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-    lead: 'bg-slate-700/60 text-slate-300',
-    qualificado: 'bg-teal-400/20 text-teal-400',
-    frio: 'bg-slate-700 text-slate-400',
+    lead: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+    qualificado: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+    frio: 'bg-slate-700 text-slate-300 border border-slate-600',
 };
 
 const STATUS_FILTERS = [
@@ -240,9 +240,9 @@ export function Sidebar({
                     >
                         <div className={cn(
                             'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border',
-                            lead.status === 'qualificado' ? 'bg-teal-400/15 text-teal-400 border-teal-400/20' :
+                            lead.status === 'qualificado' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' :
                             lead.status === 'frio'        ? 'bg-slate-800 text-slate-500 border-slate-700' :
-                                                           'bg-slate-700/60 text-slate-300 border-slate-600'
+                                                           'bg-amber-500/15 text-amber-400 border-amber-500/20'
                         )}>
                             {(lead.nome || lead.wa_id).charAt(0).toUpperCase()}
                         </div>
