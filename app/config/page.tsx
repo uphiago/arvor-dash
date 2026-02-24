@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check, User, LogOut } from 'lucide-react';
+import { ArrowLeft, Save, RotateCw, Plus, Pencil, Trash2, X, Check, User, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Skeleton } from '../../components/ui/skeleton';
 
@@ -41,7 +41,7 @@ const EMPTY_FORM: CorretorForm = { nome: '', email: '', whatsapp: '', vendedor_i
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
 
-function Field({ label, value, onChange, placeholder, type = 'text', inputMode, error, shake }: {
+function Field({ label, value, onChange, placeholder, type = 'text', inputMode, error, inlineError, shake }: {
     label: string;
     value: string;
     onChange: (v: string) => void;
@@ -49,11 +49,16 @@ function Field({ label, value, onChange, placeholder, type = 'text', inputMode, 
     type?: string;
     inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
     error?: string;
+    inlineError?: string;
     shake?: boolean;
 }) {
+    const hasError = !!(error || inlineError);
     return (
         <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">{label}</label>
+            <div className="flex items-center gap-1.5 mb-1.5">
+                <label className="text-xs font-medium text-slate-400">{label}</label>
+                {inlineError && <span className="text-[10px] text-red-400 font-medium">{inlineError}</span>}
+            </div>
             <div className={cn(shake && 'shake')}>
                 <input
                     type={type}
@@ -63,7 +68,7 @@ function Field({ label, value, onChange, placeholder, type = 'text', inputMode, 
                     inputMode={inputMode}
                     className={cn(
                         'w-full px-3 py-2.5 text-sm bg-slate-900 border text-slate-200 rounded-lg placeholder:text-slate-500 focus:outline-none focus:ring-1 transition-all',
-                        error
+                        hasError
                             ? 'border-red-500/50 focus:ring-red-500/20 focus:border-red-500/50'
                             : 'border-slate-700 focus:ring-teal-400/30 focus:border-teal-400/30'
                     )}
@@ -346,9 +351,11 @@ function CorretoresTab() {
     const [editTarget, setEditTarget] = useState<Corretor | null>(null);
     const [form, setForm] = useState<CorretorForm>(EMPTY_FORM);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
     const [shakingFields, setShakingFields] = useState<Record<string, boolean>>({});
-    const [apiError, setApiError] = useState('');
     const [formSaving, setFormSaving] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const load = () => {
         setLoading(true);
@@ -364,7 +371,8 @@ function CorretoresTab() {
         setEditTarget(null);
         setForm(EMPTY_FORM);
         setFieldErrors({});
-        setApiError('');
+        setInlineErrors({});
+        setConfirmDelete(false);
         setFormOpen(true);
     };
 
@@ -372,11 +380,36 @@ function CorretoresTab() {
         setEditTarget(c);
         setForm({ nome: c.nome, email: c.email, whatsapp: c.whatsapp, vendedor_id: c.vendedor_id, foto_url: c.foto_url ?? '' });
         setFieldErrors({});
-        setApiError('');
+        setInlineErrors({});
+        setConfirmDelete(false);
         setFormOpen(true);
     };
 
-    const closeForm = () => { setFormOpen(false); setEditTarget(null); setFieldErrors({}); setApiError(''); };
+    const closeForm = () => {
+        setFormOpen(false);
+        setEditTarget(null);
+        setFieldErrors({});
+        setInlineErrors({});
+        setConfirmDelete(false);
+    };
+
+    const handleDelete = async () => {
+        if (!editTarget) return;
+        setDeleting(true);
+        try {
+            const res = await fetch(`/api/corretores/${editTarget.id}`, { method: 'DELETE' });
+            if (res.ok) {
+                load();
+                closeForm();
+            } else {
+                const data = await res.json();
+                setInlineErrors({ nome: typeof data.error === 'string' ? data.error : 'Erro ao remover.' });
+                setConfirmDelete(false);
+            }
+        } finally {
+            setDeleting(false);
+        }
+    };
 
     const toggleAtivo = async (c: Corretor) => {
         setTogglingId(c.id);
@@ -396,7 +429,7 @@ function CorretoresTab() {
 
     const submitForm = async (e: React.FormEvent) => {
         e.preventDefault();
-        setApiError('');
+        setInlineErrors({});
 
         const errors: Record<string, string> = {};
         if (!form.nome.trim()) errors.nome = 'Obrigatório.';
@@ -404,6 +437,7 @@ function CorretoresTab() {
         if (!form.whatsapp.trim()) errors.whatsapp = 'Obrigatório.';
         else if (!/^\d{10,20}$/.test(form.whatsapp.trim())) errors.whatsapp = 'Somente dígitos (10–20).';
         if (!form.vendedor_id.trim()) errors.vendedor_id = 'Obrigatório.';
+
         if (Object.keys(errors).length > 0) {
             setFieldErrors(errors);
             const shaking = Object.keys(errors).reduce<Record<string, boolean>>((acc, k) => { acc[k] = true; return acc; }, {});
@@ -413,13 +447,22 @@ function CorretoresTab() {
         }
         setFieldErrors({});
 
+        // Checagem client-side de vendedor_id duplicado
+        const vidTrimmed = form.vendedor_id.trim();
+        if (corretores.some(c => c.vendedor_id === vidTrimmed && (!editTarget || c.id !== editTarget.id))) {
+            setInlineErrors({ vendedor_id: 'já em uso' });
+            setShakingFields({ vendedor_id: true });
+            setTimeout(() => setShakingFields({}), 400);
+            return;
+        }
+
         setFormSaving(true);
         try {
             const payload = {
                 nome: form.nome.trim(),
                 email: form.email.trim(),
                 whatsapp: form.whatsapp.trim(),
-                vendedor_id: form.vendedor_id.trim(),
+                vendedor_id: vidTrimmed,
                 foto_url: form.foto_url.trim() || null,
             };
             const url = editTarget ? `/api/corretores/${editTarget.id}` : '/api/corretores';
@@ -427,8 +470,13 @@ function CorretoresTab() {
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
             if (!res.ok) {
-                const msg = typeof data.error === 'string' ? data.error : 'Erro ao salvar. Tente novamente.';
-                setApiError(msg);
+                if (res.status === 409) {
+                    setInlineErrors({ email: 'já cadastrado' });
+                    setShakingFields({ email: true });
+                    setTimeout(() => setShakingFields({}), 400);
+                } else {
+                    setInlineErrors({ nome: typeof data.error === 'string' ? data.error : 'Erro ao salvar.' });
+                }
                 return;
             }
             load();
@@ -574,9 +622,21 @@ function CorretoresTab() {
                     <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md">
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
                             <h3 className="font-bold text-slate-100">{editTarget ? 'Editar Corretor' : 'Novo Corretor'}</h3>
-                            <button onClick={closeForm} className="p-1.5 text-slate-500 hover:text-slate-300 hover:bg-white/5 rounded-lg transition-colors">
-                                <X size={17} />
-                            </button>
+                            <div className="flex items-center gap-1">
+                                {editTarget && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmDelete(true)}
+                                        className="p-1.5 text-slate-600 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                                        title="Remover corretor"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                )}
+                                <button onClick={closeForm} className="p-1.5 text-slate-500 hover:text-slate-300 hover:bg-white/5 rounded-lg transition-colors">
+                                    <X size={17} />
+                                </button>
+                            </div>
                         </div>
                         <form onSubmit={submitForm} className="p-5 flex flex-col gap-4">
                             {/* Avatar preview + nome */}
@@ -591,9 +651,10 @@ function CorretoresTab() {
                                     <Field
                                         label="Nome *"
                                         value={form.nome}
-                                        onChange={v => { setForm(p => ({ ...p, nome: v })); setFieldErrors(p => ({ ...p, nome: '' })); }}
+                                        onChange={v => { setForm(p => ({ ...p, nome: v })); setFieldErrors(p => ({ ...p, nome: '' })); setInlineErrors(p => ({ ...p, nome: '' })); }}
                                         placeholder="João Silva"
                                         error={fieldErrors.nome}
+                                        inlineError={inlineErrors.nome}
                                         shake={shakingFields.nome}
                                     />
                                 </div>
@@ -603,9 +664,10 @@ function CorretoresTab() {
                                 label="Email *"
                                 type="email"
                                 value={form.email}
-                                onChange={v => { setForm(p => ({ ...p, email: v })); setFieldErrors(p => ({ ...p, email: '' })); }}
+                                onChange={v => { setForm(p => ({ ...p, email: v })); setFieldErrors(p => ({ ...p, email: '' })); setInlineErrors(p => ({ ...p, email: '' })); }}
                                 placeholder="joao@guetro.com.br"
                                 error={fieldErrors.email}
+                                inlineError={inlineErrors.email}
                                 shake={shakingFields.email}
                             />
 
@@ -622,28 +684,37 @@ function CorretoresTab() {
                                 <Field
                                     label="Vendedor ID *"
                                     value={form.vendedor_id}
-                                    onChange={v => { setForm(p => ({ ...p, vendedor_id: v })); setFieldErrors(p => ({ ...p, vendedor_id: '' })); }}
+                                    onChange={v => { setForm(p => ({ ...p, vendedor_id: v })); setFieldErrors(p => ({ ...p, vendedor_id: '' })); setInlineErrors(p => ({ ...p, vendedor_id: '' })); }}
                                     placeholder="UUID do Painel"
                                     error={fieldErrors.vendedor_id}
+                                    inlineError={inlineErrors.vendedor_id}
                                     shake={shakingFields.vendedor_id}
                                 />
                             </div>
 
                             <Field label="URL da Foto" value={form.foto_url} onChange={v => setForm(p => ({ ...p, foto_url: v }))} placeholder="https://..." />
 
-                            {apiError && (
-                                <p className="text-xs text-red-400 text-center">{apiError}</p>
+                            {confirmDelete ? (
+                                <div className="flex gap-3 pt-1">
+                                    <button type="button" onClick={() => setConfirmDelete(false)} className="flex-1 py-2.5 border border-slate-700 text-slate-400 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors">
+                                        Manter
+                                    </button>
+                                    <button type="button" onClick={handleDelete} disabled={deleting} className="flex-1 py-2.5 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-500 disabled:opacity-50 transition-colors flex items-center justify-center gap-2">
+                                        {deleting && <RotateCw size={14} className="animate-spin" />}
+                                        Remover
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="flex gap-3 pt-1">
+                                    <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-slate-700 text-slate-400 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors">
+                                        Cancelar
+                                    </button>
+                                    <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2">
+                                        {formSaving && <RotateCw size={14} className="animate-spin" />}
+                                        {editTarget ? 'Salvar' : 'Cadastrar'}
+                                    </button>
+                                </div>
                             )}
-
-                            <div className="flex gap-3 pt-1">
-                                <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-slate-700 text-slate-400 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors">
-                                    Cancelar
-                                </button>
-                                <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2">
-                                    {formSaving && <RotateCw size={14} className="animate-spin" />}
-                                    {editTarget ? 'Salvar' : 'Cadastrar'}
-                                </button>
-                            </div>
                         </form>
                     </div>
                 </div>
