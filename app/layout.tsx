@@ -28,7 +28,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-dvh bg-slate-950 text-slate-100`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-dvh bg-slate-950 text-slate-100`}
+        style={{ backgroundColor: "#020617" }}
+      >
         <div className="h-dvh flex flex-col overflow-hidden">
           <main className="h-[calc(100dvh-3rem)] min-h-0 overflow-hidden">{children}</main>
           <AppFooter />
