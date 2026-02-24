@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, X } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export default function LoginPage() {
@@ -11,6 +11,12 @@ export default function LoginPage() {
     const [error, setError] = useState('');
     const [shake, setShake] = useState(false);
     const router = useRouter();
+
+    useEffect(() => {
+        if (!error) return;
+        const timer = setTimeout(() => setError(''), 1700);
+        return () => clearTimeout(timer);
+    }, [error]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -81,25 +87,13 @@ export default function LoginPage() {
                     </form>
                     <div
                         className={cn(
-                            'pointer-events-none absolute left-4 right-4 -bottom-3 rounded-lg border px-3 py-2 text-center text-xs font-medium shadow-lg transition-all duration-200',
+                            'pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 rounded-lg border px-3 py-1.5 text-center text-[11px] font-medium shadow-lg transition-all duration-200 min-w-[170px]',
                             error
                                 ? 'translate-y-0 opacity-100 bg-red-500/95 border-red-400 text-white'
                                 : 'translate-y-1 opacity-0 bg-transparent border-transparent text-transparent'
                         )}
                     >
-                        <div className="relative flex w-full items-center justify-center pr-4">
-                            <span className="block w-full text-center">{error || ' '}</span>
-                            {error && (
-                                <button
-                                    type="button"
-                                    onClick={() => setError('')}
-                                    className="pointer-events-auto absolute right-0 top-1/2 -translate-y-1/2 text-white/90 hover:text-white"
-                                    aria-label="Fechar mensagem"
-                                >
-                                    <X size={12} />
-                                </button>
-                            )}
-                        </div>
+                        <span className="block">{error || ' '}</span>
                     </div>
                 </div>
             </div>

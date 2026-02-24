@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, RotateCw, Plus, Pencil, X, Check, User, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { Skeleton } from '../../components/ui/skeleton';
 
 type Tab = 'prompt' | 'settings' | 'corretores';
 
@@ -109,6 +110,19 @@ function Avatar({ nome, foto_url, size = 'md' }: { nome: string; foto_url?: stri
     );
 }
 
+function ConfigSkeletonRows({ rows = 3 }: { rows?: number }) {
+    return (
+        <div className="flex flex-col gap-3">
+            {Array.from({ length: rows }).map((_, i) => (
+                <div key={i} className="bg-slate-900 border border-slate-700 rounded-xl p-4">
+                    <Skeleton className="h-4 w-36 bg-slate-800 mb-3" />
+                    <Skeleton className="h-10 w-full bg-slate-800 rounded-lg" />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 // ─── PromptTab ────────────────────────────────────────────────────────────────
 
 function PromptTab() {
@@ -153,7 +167,22 @@ function PromptTab() {
         }
     };
 
-    if (loading) return <div className="p-8 text-slate-600 text-sm">Carregando...</div>;
+    if (loading) {
+        return (
+            <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                    <Skeleton className="h-5 w-40 bg-slate-800" />
+                    <Skeleton className="h-9 w-24 bg-slate-800 rounded-lg" />
+                </div>
+                <Skeleton className="h-[360px] w-full bg-slate-800 rounded-xl" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <Skeleton className="h-28 w-full bg-slate-800 rounded-xl" />
+                    <Skeleton className="h-28 w-full bg-slate-800 rounded-xl" />
+                    <Skeleton className="h-28 w-full bg-slate-800 rounded-xl" />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col gap-4 h-full">
@@ -238,7 +267,7 @@ function SettingsTab() {
         }
     };
 
-    if (loading) return <div className="p-8 text-slate-600 text-sm">Carregando...</div>;
+    if (loading) return <ConfigSkeletonRows rows={4} />;
     if (settings.length === 0) return <div className="p-8 text-slate-600 text-sm">Nenhuma configuração encontrada.</div>;
 
     return (
@@ -389,7 +418,7 @@ function CorretoresTab() {
             </div>
 
             {loading ? (
-                <div className="text-slate-600 text-sm">Carregando...</div>
+                <ConfigSkeletonRows rows={3} />
             ) : (
                 <>
                 <div className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden hidden md:block">
