@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { Lock, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export default function LoginPage() {
@@ -87,7 +87,19 @@ export default function LoginPage() {
                                 : 'translate-y-1 opacity-0 bg-transparent border-transparent text-transparent'
                         )}
                     >
-                        {error || ' '}
+                        <div className="relative">
+                            <span>{error || ' '}</span>
+                            {error && (
+                                <button
+                                    type="button"
+                                    onClick={() => setError('')}
+                                    className="pointer-events-auto absolute right-0 top-1/2 -translate-y-1/2 text-white/90 hover:text-white"
+                                    aria-label="Fechar mensagem"
+                                >
+                                    <X size={12} />
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
