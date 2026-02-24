@@ -19,10 +19,10 @@ export default function Dashboard() {
         <div className="relative h-full min-h-0 w-full overflow-hidden bg-slate-950 md:flex">
             <div
                 className={cn(
-                    "absolute inset-0 h-full w-full transition-all duration-300 ease-out md:static md:w-auto",
+                    "absolute inset-0 h-full w-full transition-transform duration-300 ease-out md:static md:w-auto",
                     selectedLead
-                        ? "-translate-x-6 opacity-0 pointer-events-none md:translate-x-0 md:opacity-100 md:pointer-events-auto"
-                        : "translate-x-0 opacity-100"
+                        ? "-translate-x-6 pointer-events-none md:translate-x-0 md:pointer-events-auto"
+                        : "translate-x-0"
                 )}
             >
                 <Sidebar
@@ -33,15 +33,14 @@ export default function Dashboard() {
             </div>
             <main
                 className={cn(
-                    "absolute inset-0 h-full w-full flex-1 overflow-hidden bg-slate-950 transition-transform duration-300 ease-out md:static",
+                    "absolute inset-0 h-full w-full flex-1 overflow-hidden bg-slate-100 transition-transform duration-300 ease-out md:static",
                     selectedLead
-                        ? "translate-x-0 opacity-100"
+                        ? "translate-x-0"
                         : "translate-x-6 pointer-events-none md:translate-x-0 md:pointer-events-auto"
                 )}
             >
                 {selectedLead ? (
                     <ChatWindow
-                        key={selectedLead.id}
                         lead={selectedLead}
                         onDeleted={handleDeleted}
                         onBack={() => setSelectedLead(null)}

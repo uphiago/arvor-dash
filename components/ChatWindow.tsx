@@ -98,7 +98,7 @@ export function ChatWindow({
     };
 
     return (
-        <div className="relative flex flex-col h-full min-h-0 bg-slate-100 animate-in fade-in duration-200">
+        <div className="relative flex flex-col h-full min-h-0 bg-slate-100">
             {/* Header */}
             <div
                 className="min-h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0"
