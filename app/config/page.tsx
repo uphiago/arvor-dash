@@ -68,7 +68,6 @@ function Field({ label, value, onChange, placeholder, type = 'text', inputMode, 
                             : 'border-slate-700 focus:ring-teal-400/30 focus:border-teal-400/30'
                     )}
                 />
-                {error && <p className="mt-1 text-[11px] text-red-400 leading-none">{error}</p>}
             </div>
         </div>
     );
