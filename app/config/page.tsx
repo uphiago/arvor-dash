@@ -186,8 +186,8 @@ function PromptTab() {
 
     return (
         <div className="flex flex-col gap-4 h-full">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="min-w-0">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
                     <h2 className="font-semibold text-slate-200">Prompt do Bot</h2>
                     {atualizado_em && (
                         <p className="text-xs text-slate-600 mt-0.5">
@@ -199,7 +199,7 @@ function PromptTab() {
                     onClick={save}
                     disabled={saving}
                     className={cn(
-                        'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                        'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                         saved ? 'bg-teal-700 text-white' : 'bg-teal-700 text-white hover:bg-teal-600'
                     )}
                 >
@@ -276,7 +276,7 @@ function SettingsTab() {
             <div className="flex flex-col gap-3">
                 {settings.map(s => {
                     const dirty = drafts[s.key] !== s.value;
-                    const isLong = (s.value?.length ?? 0) > 120;
+                    const isLong = Math.max(s.value?.length ?? 0, drafts[s.key]?.length ?? 0) > 120;
                     return (
                         <div key={s.key} className="bg-slate-900 border border-slate-700 rounded-xl p-4">
                             <div className="flex items-start justify-between gap-3 mb-3">

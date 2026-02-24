@@ -6,7 +6,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const { pin } = await request.json()
+
+  let pin: string | undefined
+  try {
+    const body = await request.json()
+    pin = body?.pin
+  } catch {
+    return NextResponse.json({ error: 'Body inválido' }, { status: 400 })
+  }
 
   if (!pin || pin !== process.env.DELETE_PASSWORD) {
     return NextResponse.json({ error: 'PIN inválido' }, { status: 403 })
