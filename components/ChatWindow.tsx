@@ -130,7 +130,7 @@ export function ChatWindow({
                                 <span>{formattedPhone}</span>
                                 {copiedPhone ? <Check size={12} /> : <Copy size={12} />}
                             </button>
-                            {lead.corretor_nome ? <span className="truncate">· Corretor: {lead.corretor_nome}</span> : null}
+                            {lead.corretor_nome ? <span className="truncate">· Corretor {lead.corretor_nome}</span> : null}
                         </div>
                     </div>
                 </div>
