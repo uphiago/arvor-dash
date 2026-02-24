@@ -41,12 +41,13 @@ export default function Dashboard() {
             >
                 {selectedLead ? (
                     <ChatWindow
+                        key={selectedLead.id}
                         lead={selectedLead}
                         onDeleted={handleDeleted}
                         onBack={() => setSelectedLead(null)}
                     />
                 ) : (
-                    <div className="flex h-full flex-col items-center justify-center bg-slate-950 px-6 text-center">
+                    <div className="flex h-full flex-col items-center justify-center bg-slate-950 px-6 text-center animate-in fade-in duration-200">
                         <div className="translate-y-10 md:translate-y-12">
                             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 mx-auto">
                                 <svg className="h-7 w-7 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
