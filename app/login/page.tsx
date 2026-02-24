@@ -87,8 +87,8 @@ export default function LoginPage() {
                                 : 'translate-y-1 opacity-0 bg-transparent border-transparent text-transparent'
                         )}
                     >
-                        <div className="relative">
-                            <span>{error || ' '}</span>
+                        <div className="relative flex w-full items-center justify-center pr-4">
+                            <span className="block w-full text-center">{error || ' '}</span>
                             {error && (
                                 <button
                                     type="button"
