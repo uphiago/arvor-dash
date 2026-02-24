@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { FileDown, Phone, RotateCw, ArrowLeft, Trash2 } from 'lucide-react';
+import { FileDown, Phone, RotateCw, ArrowLeft, Trash2, Copy, Check } from 'lucide-react';
 import type { Lead, Message } from '../lib/types';
 import { cn, formatPhone, formatTime } from '../lib/utils';
 import { Skeleton } from './ui/skeleton';
@@ -34,6 +34,7 @@ export function ChatWindow({
     const [pinOpen, setPinOpen] = useState(false);
     const [pinError, setPinError] = useState('');
     const [deleting, setDeleting] = useState(false);
+    const [copiedPhone, setCopiedPhone] = useState(false);
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
@@ -84,6 +85,17 @@ export function ChatWindow({
 
     const displayName = lead.nome || formatPhone(lead.wa_id);
     const waPhone = lead.wa_id.split('@')[0];
+    const formattedPhone = formatPhone(lead.wa_id);
+
+    const handleCopyPhone = async () => {
+        try {
+            await navigator.clipboard.writeText(formattedPhone);
+            setCopiedPhone(true);
+            setTimeout(() => setCopiedPhone(false), 1200);
+        } catch {
+            setCopiedPhone(false);
+        }
+    };
 
     return (
         <div className="flex flex-col h-full min-h-0 bg-slate-100 animate-in fade-in duration-200">
@@ -108,10 +120,18 @@ export function ChatWindow({
                                 </span>
                             )}
                         </div>
-                        <span className="text-xs text-slate-400 truncate block">
-                            {formatPhone(lead.wa_id)}
-                            {lead.corretor_nome ? ` · ${lead.corretor_nome}` : ''}
-                        </span>
+                        <div className="text-xs text-slate-400 truncate flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={handleCopyPhone}
+                                className="inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
+                                title="Copiar número"
+                            >
+                                <span>{formattedPhone}</span>
+                                {copiedPhone ? <Check size={12} /> : <Copy size={12} />}
+                            </button>
+                            {lead.corretor_nome ? <span className="truncate">· Corretor: {lead.corretor_nome}</span> : null}
+                        </div>
                     </div>
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0 pl-2">
