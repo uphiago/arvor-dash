@@ -186,7 +186,7 @@ function PromptTab() {
 
     return (
         <div className="flex flex-col gap-4 h-full">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     <h2 className="font-semibold text-slate-200">Prompt do Bot</h2>
                     {atualizado_em && (
@@ -199,11 +199,11 @@ function PromptTab() {
                     onClick={save}
                     disabled={saving}
                     className={cn(
-                        'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                        'shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
                         saved ? 'bg-teal-700 text-white' : 'bg-teal-700 text-white hover:bg-teal-600'
                     )}
                 >
-                    {saving ? <RotateCw size={15} className="animate-spin" /> : saved ? <Check size={15} /> : <Save size={15} />}
+                    {saving ? <RotateCw size={13} className="animate-spin" /> : saved ? <Check size={13} /> : <Save size={13} />}
                     {saved ? 'Salvo!' : 'Salvar'}
                 </button>
             </div>
