@@ -101,10 +101,10 @@ export function ChatWindow({
         <div className="relative flex flex-col h-full min-h-0 bg-slate-100">
             {/* Header */}
             <div
-                className="min-h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0"
+                className="select-none min-h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0"
             >
                 <div className="flex items-center gap-3 min-w-0">
-                    <button onClick={onBack} className="text-slate-400 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0" title="Voltar para lista">
+                    <button onClick={onBack} className="select-none text-slate-400 hover:bg-slate-100 p-2 rounded-full transition-colors shrink-0" title="Voltar para lista">
                         <ArrowLeft size={18} />
                     </button>
                     <div className="w-9 h-9 rounded-full bg-teal-700 flex items-center justify-center text-white shrink-0">
@@ -126,7 +126,7 @@ export function ChatWindow({
                             <button
                                 type="button"
                                 onClick={handleCopyPhone}
-                                className="inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
+                                className="select-none inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
                                 title="Copiar número"
                             >
                                 <span>{formattedPhone}</span>
@@ -162,7 +162,7 @@ export function ChatWindow({
                     </button>
                     <button
                         onClick={() => { setPinError(''); setPinOpen(true); }}
-                        className="p-2 hover:bg-red-50 rounded-lg text-slate-300 hover:text-red-500 flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="select-none p-2 hover:bg-red-50 rounded-lg text-slate-300 hover:text-red-500 flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Excluir lead"
                     >
                         <Trash2 size={15} />

@@ -637,7 +637,7 @@ export default function ConfigPage() {
             <div className="bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"
-                    className="flex items-center gap-2 text-slate-500 hover:text-teal-400 text-sm font-medium transition-colors"
+                    className="select-none flex items-center gap-2 text-slate-500 hover:text-teal-400 text-sm font-medium transition-colors"
                 >
                     <ArrowLeft size={15} /> Voltar
                 </Link>
@@ -647,7 +647,7 @@ export default function ConfigPage() {
                 <button
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:border-slate-600 hover:bg-slate-800 transition-colors disabled:opacity-60"
+                    className="select-none inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:border-slate-600 hover:bg-slate-800 transition-colors disabled:opacity-60"
                     title="Sair"
                 >
                     {loggingOut ? <RotateCw size={13} className="animate-spin" /> : <LogOut size={13} />}
@@ -662,7 +662,7 @@ export default function ConfigPage() {
                             key={t.id}
                             onClick={() => setTab(t.id)}
                             className={cn(
-                                'px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
+                                'select-none px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                                 tab === t.id
                                     ? 'border-teal-400 text-teal-400'
                                     : 'border-transparent text-slate-500 hover:text-slate-300'

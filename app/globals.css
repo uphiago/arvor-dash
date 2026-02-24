@@ -132,3 +132,14 @@ body {
 .dark-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #334155;
 }
+
+/* Supprime o botão de credenciais/reveal que o browser injeta em type="password".
+   Resolve o ícone branco no primeiro campo do PIN modal ao auto-focar. */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button,
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
