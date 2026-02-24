@@ -86,7 +86,7 @@ export function ChatWindow({
     const waPhone = lead.wa_id.split('@')[0];
 
     return (
-        <div className="flex flex-col h-dvh min-h-dvh bg-slate-50 animate-in fade-in duration-200">
+        <div className="flex flex-col h-full min-h-0 bg-slate-50 animate-in fade-in duration-200">
             {/* Header */}
             <div className="min-h-14 bg-white border-b border-slate-100 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">

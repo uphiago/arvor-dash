@@ -577,7 +577,7 @@ export default function ConfigPage() {
     const [tab, setTab] = useState<Tab>('prompt');
 
     return (
-        <div className="min-h-screen bg-[#0d1117] flex flex-col">
+        <div className="h-full min-h-full bg-[#0d1117] flex flex-col">
             <div className="bg-[#111827] border-b border-white/[0.06] px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"

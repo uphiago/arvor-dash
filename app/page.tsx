@@ -16,7 +16,7 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="flex h-dvh min-h-dvh w-full overflow-hidden bg-[#0d1117]">
+        <div className="flex h-full min-h-0 w-full overflow-hidden bg-slate-950">
             <div className={cn("h-full w-full md:w-auto", selectedLead ? "hidden md:block" : "block")}>
                 <Sidebar
                     onSelect={setSelectedLead}
@@ -32,9 +32,9 @@ export default function Dashboard() {
                         onBack={() => setSelectedLead(null)}
                     />
                 ) : (
-                    <div className="flex h-full flex-col items-center justify-center bg-[#0d1117] px-6 text-center">
-                        <div className="w-14 h-14 bg-white/5 rounded-2xl border border-white/[0.07] mb-4 flex items-center justify-center">
-                            <svg className="w-7 h-7 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="flex h-full flex-col items-center justify-center bg-slate-950 px-6 text-center">
+                        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900">
+                            <svg className="h-7 w-7 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
                         </div>

@@ -84,21 +84,21 @@ export function Sidebar({
     const hasFilters = activeFiltersCount > 0;
 
     return (
-        <div className="w-full md:w-80 lg:w-[23rem] h-dvh min-h-dvh flex flex-col bg-[#111827]">
-            <div className="px-4 py-3.5 border-b border-white/5 flex justify-between items-center bg-[#0f172a] shrink-0">
+        <div className="w-full md:w-80 lg:w-[23rem] h-full min-h-0 flex flex-col bg-slate-900">
+            <div className="px-4 py-3.5 border-b border-slate-800 flex justify-between items-center bg-slate-900 shrink-0">
                 <h1 className="font-semibold text-indigo-400 tracking-tight text-sm">Guetro Leads</h1>
                 <div className="flex items-center gap-0.5">
                     <button
                         onClick={fetchLeads}
                         disabled={loading}
-                        className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-500 hover:text-slate-300"
+                        className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-500 hover:text-slate-300"
                         title="Atualizar"
                     >
                         <RotateCw size={17} className={cn(loading && 'animate-spin text-indigo-400')} />
                     </button>
                     <Link
                         href="/config"
-                        className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-500 hover:text-indigo-400"
+                        className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-500 hover:text-indigo-400"
                         title="Configurações"
                     >
                         <Settings size={17} />
@@ -106,21 +106,21 @@ export function Sidebar({
                 </div>
             </div>
 
-            <div className="px-3 py-2.5 bg-[#0f172a] border-b border-white/5 shrink-0">
+            <div className="px-3 py-2.5 bg-slate-900 border-b border-slate-800 shrink-0">
                 <div className="relative">
                     <Search className="absolute left-3 top-2.5 text-slate-600" size={14} />
                     <input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar por nome ou telefone..."
-                        className="w-full pl-8 pr-4 py-2 bg-white/5 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all"
+                        className="w-full pl-8 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all"
                     />
                 </div>
-                <div className="mt-2.5 rounded-lg border border-white/10 bg-white/[0.03]">
+                <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-950">
                     <button
                         type="button"
                         onClick={() => setFiltersOpen((prev) => !prev)}
-                        className="w-full px-2.5 py-2 flex items-center justify-between text-xs"
+                        className="w-full px-2.5 py-2 flex items-center justify-between text-xs text-slate-300"
                     >
                         <span className="flex items-center gap-2 text-slate-300">
                             <SlidersHorizontal size={13} className="text-indigo-300" />
@@ -135,7 +135,7 @@ export function Sidebar({
                     </button>
 
                     {filtersOpen && (
-                        <div className="border-t border-white/10 p-2.5">
+                        <div className="border-t border-slate-800 p-2.5">
                             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                                 {STATUS_FILTERS.map((option) => (
                                     <button
@@ -145,7 +145,7 @@ export function Sidebar({
                                             'rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors',
                                             statusFilter === option.value
                                                 ? 'border-indigo-500/70 bg-indigo-500/20 text-indigo-300'
-                                                : 'border-white/10 bg-white/5 text-slate-500 hover:text-slate-300'
+                                                : 'border-slate-700 bg-slate-900 text-slate-500 hover:text-slate-300'
                                         )}
                                     >
                                         {option.label}
@@ -156,7 +156,7 @@ export function Sidebar({
                                 <select
                                     value={corretorFilter}
                                     onChange={(e) => setCorretorFilter(e.target.value)}
-                                    className="w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
                                 >
                                     <option value="all">Todos os corretores</option>
                                     {corretorOptions.map((corretor) => (
@@ -166,18 +166,21 @@ export function Sidebar({
                                     ))}
                                 </select>
                             </div>
-                            {hasFilters && (
+                            <div className="mt-2 h-4">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         setStatusFilter('all');
                                         setCorretorFilter('all');
                                     }}
-                                    className="mt-2 text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition-colors"
+                                    className={cn(
+                                        'text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition-colors',
+                                        !hasFilters && 'invisible pointer-events-none'
+                                    )}
                                 >
                                     Limpar filtros
                                 </button>
-                            )}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -192,14 +195,14 @@ export function Sidebar({
                         key={lead.id}
                         onClick={() => onSelect(lead)}
                         className={cn(
-                            'px-4 py-3.5 border-b border-white/[0.04] cursor-pointer transition-all flex items-center gap-3 hover:bg-white/[0.04]',
-                            selectedLead?.id === lead.id && 'bg-indigo-600/10 border-l-2 border-l-indigo-500 pl-[14px]'
+                            'px-4 py-3.5 border-b border-slate-800 cursor-pointer transition-all flex items-center gap-3 hover:bg-slate-800/70',
+                            selectedLead?.id === lead.id && 'bg-indigo-500/10 border-l-2 border-l-indigo-500 pl-[14px]'
                         )}
                     >
                         <div className={cn(
                             'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border',
                             lead.status === 'qualificado' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' :
-                            lead.status === 'frio'        ? 'bg-slate-700/50 text-slate-500 border-white/[0.06]' :
+                            lead.status === 'frio'        ? 'bg-slate-800 text-slate-500 border-slate-700' :
                                                            'bg-amber-500/15 text-amber-400 border-amber-500/20'
                         )}>
                             {(lead.nome || lead.wa_id).charAt(0).toUpperCase()}
