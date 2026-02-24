@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { FileDown, Phone, RotateCw, ArrowLeft, Trash2, Copy, Check } from 'lucide-react';
+import { FileDown, Phone, RotateCw, ArrowLeft, Trash2, Copy, Check, X } from 'lucide-react';
 import type { Lead, Message } from '../lib/types';
 import { cn, formatPhone, formatTime } from '../lib/utils';
 import { Skeleton } from './ui/skeleton';
@@ -35,6 +35,7 @@ export function ChatWindow({
     const [pinError, setPinError] = useState('');
     const [deleting, setDeleting] = useState(false);
     const [copiedPhone, setCopiedPhone] = useState(false);
+    const [leadNotice, setLeadNotice] = useState<string | null>(null);
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
@@ -53,6 +54,9 @@ export function ChatWindow({
     useEffect(() => {
         setMessages([]);
         fetchMessages();
+        setLeadNotice(`Conversa de ${lead.nome || formatPhone(lead.wa_id)} carregada`);
+        const timer = setTimeout(() => setLeadNotice(null), 2600);
+        return () => clearTimeout(timer);
     }, [lead.id]);
 
     const handlePrint = useReactToPrint({
@@ -98,7 +102,22 @@ export function ChatWindow({
     };
 
     return (
-        <div className="flex flex-col h-full min-h-0 bg-slate-100 animate-in fade-in duration-200">
+        <div className="relative flex flex-col h-full min-h-0 bg-slate-100 animate-in fade-in duration-200">
+            {leadNotice && (
+                <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2">
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-md">
+                        <span className="whitespace-nowrap">{leadNotice}</span>
+                        <button
+                            type="button"
+                            onClick={() => setLeadNotice(null)}
+                            className="text-slate-400 hover:text-slate-600 transition-colors"
+                            aria-label="Fechar mensagem do lead"
+                        >
+                            <X size={12} />
+                        </button>
+                    </div>
+                </div>
+            )}
             {/* Header */}
             <div className="min-h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
