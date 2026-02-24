@@ -173,7 +173,7 @@ export function ChatWindow({
             {/* Messages */}
             <div className="flex-1 overflow-y-auto px-3 py-4 md:px-4 md:py-5 custom-scrollbar" ref={printRef}>
                 {loading && messages.length === 0 ? (
-                    <div className="flex flex-col gap-3 max-w-3xl mx-auto">
+                    <div className="flex flex-col gap-3 max-w-3xl mx-auto select-none">
                         <div className="self-start"><Skeleton className="h-12 w-48 rounded-2xl bg-slate-200" /></div>
                         <div className="self-end"><Skeleton className="h-20 w-64 rounded-2xl bg-teal-100" /></div>
                         <div className="self-start"><Skeleton className="h-8 w-36 rounded-2xl bg-slate-200" /></div>
@@ -204,14 +204,14 @@ export function ChatWindow({
                                 >
                                     <span>{msg.content}</span>
                                     {msg.criado_em && (
-                                        <div className="text-[10px] mt-1 text-right opacity-50">
+                                        <div className="text-[10px] mt-1 text-right opacity-50 select-none">
                                             {formatTime(msg.criado_em)}
                                         </div>
                                     )}
                                 </div>
                             ))}
                             {messages.length === 0 && !loading && (
-                                <div className="text-center mt-16 text-slate-400 text-sm">
+                                <div className="text-center mt-16 text-slate-400 text-sm select-none">
                                     Nenhuma mensagem encontrada.
                                 </div>
                             )}

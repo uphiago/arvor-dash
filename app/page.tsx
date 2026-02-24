@@ -76,7 +76,7 @@ export default function Dashboard() {
                     />
                 ) : (
                     // Estado vazio — só aparece no desktop (no mobile a sidebar já ocupa a tela)
-                    <div className="hidden md:flex h-full flex-col items-center justify-center bg-slate-950 px-6 text-center">
+                    <div className="hidden md:flex h-full flex-col items-center justify-center bg-slate-950 px-6 text-center select-none">
                         <div className="translate-y-12">
                             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 mx-auto">
                                 <svg className="h-7 w-7 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
