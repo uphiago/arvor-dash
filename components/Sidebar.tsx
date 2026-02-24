@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, RotateCw, Settings } from 'lucide-react';
+import { Search, RotateCw, Settings, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { cn, formatPhone } from '../lib/utils';
 import type { Lead } from '../lib/types';
 
@@ -39,6 +39,7 @@ export function Sidebar({
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<(typeof STATUS_FILTERS)[number]['value']>('all');
     const [corretorFilter, setCorretorFilter] = useState('all');
+    const [filtersOpen, setFiltersOpen] = useState(false);
 
     const fetchLeads = async () => {
         setLoading(true);
@@ -79,6 +80,9 @@ export function Sidebar({
         );
     });
 
+    const activeFiltersCount = Number(statusFilter !== 'all') + Number(corretorFilter !== 'all');
+    const hasFilters = activeFiltersCount > 0;
+
     return (
         <div className="w-full md:w-80 lg:w-[23rem] h-dvh min-h-dvh flex flex-col bg-[#111827]">
             <div className="px-4 py-3.5 border-b border-white/5 flex justify-between items-center bg-[#0f172a] shrink-0">
@@ -112,38 +116,73 @@ export function Sidebar({
                         className="w-full pl-8 pr-4 py-2 bg-white/5 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all"
                     />
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
-                    {STATUS_FILTERS.map((option) => (
-                        <button
-                            key={option.value}
-                            onClick={() => setStatusFilter(option.value)}
-                            className={cn(
-                                'rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors',
-                                statusFilter === option.value
-                                    ? 'border-indigo-500/70 bg-indigo-500/20 text-indigo-300'
-                                    : 'border-white/10 bg-white/5 text-slate-500 hover:text-slate-300'
-                            )}
-                        >
-                            {option.label}
-                        </button>
-                    ))}
-                </div>
-                <div className="mt-2">
-                    <select
-                        value={corretorFilter}
-                        onChange={(e) => setCorretorFilter(e.target.value)}
-                        className="w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                <div className="mt-2.5 rounded-lg border border-white/10 bg-white/[0.03]">
+                    <button
+                        type="button"
+                        onClick={() => setFiltersOpen((prev) => !prev)}
+                        className="w-full px-2.5 py-2 flex items-center justify-between text-xs"
                     >
-                        <option value="all">Todos os corretores</option>
-                        {corretorOptions.map((corretor) => (
-                            <option key={corretor.value} value={corretor.value}>
-                                {corretor.label}
-                            </option>
-                        ))}
-                    </select>
+                        <span className="flex items-center gap-2 text-slate-300">
+                            <SlidersHorizontal size={13} className="text-indigo-300" />
+                            Filtros
+                            {hasFilters && (
+                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                    {activeFiltersCount}
+                                </span>
+                            )}
+                        </span>
+                        <ChevronDown size={14} className={cn('text-slate-500 transition-transform', filtersOpen && 'rotate-180')} />
+                    </button>
+
+                    {filtersOpen && (
+                        <div className="border-t border-white/10 p-2.5">
+                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                                {STATUS_FILTERS.map((option) => (
+                                    <button
+                                        key={option.value}
+                                        onClick={() => setStatusFilter(option.value)}
+                                        className={cn(
+                                            'rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors',
+                                            statusFilter === option.value
+                                                ? 'border-indigo-500/70 bg-indigo-500/20 text-indigo-300'
+                                                : 'border-white/10 bg-white/5 text-slate-500 hover:text-slate-300'
+                                        )}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="mt-2">
+                                <select
+                                    value={corretorFilter}
+                                    onChange={(e) => setCorretorFilter(e.target.value)}
+                                    className="w-full rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                                >
+                                    <option value="all">Todos os corretores</option>
+                                    {corretorOptions.map((corretor) => (
+                                        <option key={corretor.value} value={corretor.value}>
+                                            {corretor.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            {hasFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStatusFilter('all');
+                                        setCorretorFilter('all');
+                                    }}
+                                    className="mt-2 text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition-colors"
+                                >
+                                    Limpar filtros
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
                 <div className="mt-2 text-[11px] text-slate-500">
-                    Exibindo {filtered.length} de {leads.length} leads
+                    Exibindo {filtered.length} de {leads.length} leads{hasFilters ? ' filtrados' : ''}
                 </div>
             </div>
 

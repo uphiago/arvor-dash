@@ -72,7 +72,7 @@ function Stepper({ label, hint, value, onChange, unit = '', min = 1, max = 300 }
     max?: number;
 }) {
     return (
-        <div className="flex-1 bg-[#1e2433] border border-white/[0.08] rounded-xl p-4">
+        <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-3.5 md:p-4 min-w-0">
             <p className="text-xs font-semibold text-slate-300 mb-0.5">{label}</p>
             <p className="text-[11px] text-slate-500 mb-4 leading-snug">{hint}</p>
             <div className="flex items-center justify-between gap-2">
@@ -156,8 +156,8 @@ function PromptTab() {
 
     return (
         <div className="flex flex-col gap-4 h-full">
-            <div className="flex items-center justify-between">
-                <div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="min-w-0">
                     <h2 className="font-semibold text-slate-200">Prompt do Bot</h2>
                     {atualizado_em && (
                         <p className="text-xs text-slate-600 mt-0.5">
@@ -188,7 +188,7 @@ function PromptTab() {
 
             <div>
                 <p className="text-xs font-medium text-slate-500 mb-2 uppercase tracking-wide">Temporização do buffer</p>
-                <div className="flex gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                     <Stepper label="Msg curta" hint="msg com menos de N palavras" value={waitShort} onChange={setWaitShort} unit="s" />
                     <Stepper label="Msg longa" hint="msg com N palavras ou mais" value={waitLong} onChange={setWaitLong} unit="s" />
                     <Stepper label="Min palavras" hint="limiar curta vs longa" value={minPalavras} onChange={setMinPalavras} max={50} />
@@ -377,11 +377,11 @@ function CorretoresTab() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                 <h2 className="font-semibold text-slate-200">Corretores</h2>
                 <button
                     onClick={openNew}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors"
                 >
                     <Plus size={15} /> Novo Corretor
                 </button>
@@ -390,7 +390,8 @@ function CorretoresTab() {
             {loading ? (
                 <div className="text-slate-600 text-sm">Carregando...</div>
             ) : (
-                <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl overflow-hidden">
+                <>
+                <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl overflow-hidden hidden md:block">
                     <table className="w-full text-sm">
                         <thead className="bg-[#161d2e] border-b border-white/[0.07]">
                             <tr>
@@ -454,6 +455,54 @@ function CorretoresTab() {
                         </tbody>
                     </table>
                 </div>
+                <div className="md:hidden flex flex-col gap-2.5">
+                    {corretores.map((c) => (
+                        <div key={c.id} className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-3">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <Avatar nome={c.nome} foto_url={c.foto_url} size="sm" />
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-slate-200 leading-tight break-words">{c.nome}</p>
+                                        <p className="text-xs text-slate-500 break-all mt-0.5">{c.email}</p>
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={() => openEdit(c)}
+                                    className="p-2 text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-md transition-colors shrink-0"
+                                    title="Editar"
+                                >
+                                    <Pencil size={16} />
+                                </button>
+                            </div>
+                            <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs">
+                                <div className="text-slate-400 break-all"><span className="text-slate-500">WhatsApp:</span> {c.whatsapp}</div>
+                                <div className="text-slate-400 break-all"><span className="text-slate-500">Vendedor ID:</span> {c.vendedor_id}</div>
+                            </div>
+                            <div className="mt-3">
+                                <button
+                                    onClick={() => toggleAtivo(c)}
+                                    disabled={togglingId === c.id}
+                                    className={cn(
+                                        'flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold border transition-all',
+                                        c.ativo
+                                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
+                                            : 'bg-white/[0.04] text-slate-500 border-white/[0.08] hover:bg-white/[0.08]',
+                                        togglingId === c.id && 'opacity-40 cursor-not-allowed'
+                                    )}
+                                >
+                                    <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-emerald-400' : 'bg-slate-600')} />
+                                    {togglingId === c.id ? 'Atualizando...' : c.ativo ? 'Ativo' : 'Inativo'}
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                    {corretores.length === 0 && (
+                        <div className="px-4 py-10 text-center text-slate-600 bg-[#1e2433] border border-white/[0.08] rounded-xl">
+                            Nenhum corretor cadastrado.
+                        </div>
+                    )}
+                </div>
+                </>
             )}
 
             {/* Modal */}
@@ -529,7 +578,7 @@ export default function ConfigPage() {
 
     return (
         <div className="min-h-screen bg-[#0d1117] flex flex-col">
-            <div className="bg-[#111827] border-b border-white/[0.06] px-6 py-3.5 flex items-center gap-4">
+            <div className="bg-[#111827] border-b border-white/[0.06] px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"
                     className="flex items-center gap-2 text-slate-500 hover:text-indigo-400 text-sm font-medium transition-colors"
@@ -537,17 +586,17 @@ export default function ConfigPage() {
                     <ArrowLeft size={15} /> Voltar
                 </Link>
                 <div className="h-4 w-px bg-white/10" />
-                <h1 className="font-semibold text-slate-300 text-sm">Configurações — Guetro</h1>
+                <h1 className="font-semibold text-slate-300 text-sm truncate">Configurações — Guetro</h1>
             </div>
 
-            <div className="bg-[#111827] border-b border-white/[0.06] px-6">
-                <div className="flex gap-1">
+            <div className="bg-[#111827] border-b border-white/[0.06] px-2 sm:px-6">
+                <div className="flex gap-1 overflow-x-auto">
                     {TABS.map(t => (
                         <button
                             key={t.id}
                             onClick={() => setTab(t.id)}
                             className={cn(
-                                'px-4 py-3 text-sm font-medium border-b-2 transition-colors',
+                                'px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                                 tab === t.id
                                     ? 'border-indigo-500 text-indigo-400'
                                     : 'border-transparent text-slate-500 hover:text-slate-300'
@@ -559,7 +608,7 @@ export default function ConfigPage() {
                 </div>
             </div>
 
-            <div className="flex-1 p-6 max-w-4xl w-full mx-auto">
+            <div className="flex-1 p-3 sm:p-6 max-w-4xl w-full mx-auto">
                 {tab === 'prompt' && <PromptTab />}
                 {tab === 'settings' && <SettingsTab />}
                 {tab === 'corretores' && <CorretoresTab />}
