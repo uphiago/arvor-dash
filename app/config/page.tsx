@@ -41,25 +41,35 @@ const EMPTY_FORM: CorretorForm = { nome: '', email: '', whatsapp: '', vendedor_i
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
 
-function Field({ label, value, onChange, placeholder, type = 'text', inputMode }: {
+function Field({ label, value, onChange, placeholder, type = 'text', inputMode, error, shake }: {
     label: string;
     value: string;
     onChange: (v: string) => void;
     placeholder?: string;
     type?: string;
     inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+    error?: string;
+    shake?: boolean;
 }) {
     return (
         <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">{label}</label>
-            <input
-                type={type}
-                value={value}
-                onChange={e => onChange(e.target.value)}
-                placeholder={placeholder}
-                inputMode={inputMode}
-                className="w-full px-3 py-2.5 text-sm bg-slate-900 border border-slate-700 text-slate-200 rounded-lg placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-400/30 focus:border-teal-400/30 transition-all"
-            />
+            <div className={cn(shake && 'shake')}>
+                <input
+                    type={type}
+                    value={value}
+                    onChange={e => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    inputMode={inputMode}
+                    className={cn(
+                        'w-full px-3 py-2.5 text-sm bg-slate-900 border text-slate-200 rounded-lg placeholder:text-slate-500 focus:outline-none focus:ring-1 transition-all',
+                        error
+                            ? 'border-red-500/50 focus:ring-red-500/20 focus:border-red-500/50'
+                            : 'border-slate-700 focus:ring-teal-400/30 focus:border-teal-400/30'
+                    )}
+                />
+                {error && <p className="mt-1 text-[11px] text-red-400 leading-none">{error}</p>}
+            </div>
         </div>
     );
 }
@@ -336,7 +346,9 @@ function CorretoresTab() {
     const [formOpen, setFormOpen] = useState(false);
     const [editTarget, setEditTarget] = useState<Corretor | null>(null);
     const [form, setForm] = useState<CorretorForm>(EMPTY_FORM);
-    const [formError, setFormError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    const [shakingFields, setShakingFields] = useState<Record<string, boolean>>({});
+    const [apiError, setApiError] = useState('');
     const [formSaving, setFormSaving] = useState(false);
 
     const load = () => {
@@ -352,18 +364,20 @@ function CorretoresTab() {
     const openNew = () => {
         setEditTarget(null);
         setForm(EMPTY_FORM);
-        setFormError('');
+        setFieldErrors({});
+        setApiError('');
         setFormOpen(true);
     };
 
     const openEdit = (c: Corretor) => {
         setEditTarget(c);
         setForm({ nome: c.nome, email: c.email, whatsapp: c.whatsapp, vendedor_id: c.vendedor_id, foto_url: c.foto_url ?? '' });
-        setFormError('');
+        setFieldErrors({});
+        setApiError('');
         setFormOpen(true);
     };
 
-    const closeForm = () => { setFormOpen(false); setEditTarget(null); };
+    const closeForm = () => { setFormOpen(false); setEditTarget(null); setFieldErrors({}); setApiError(''); };
 
     const toggleAtivo = async (c: Corretor) => {
         setTogglingId(c.id);
@@ -383,14 +397,22 @@ function CorretoresTab() {
 
     const submitForm = async (e: React.FormEvent) => {
         e.preventDefault();
-        setFormError('');
+        setApiError('');
 
-        // Validação client-side — evita round-trip e garante que formError é sempre string
-        if (!form.nome.trim()) return setFormError('Nome é obrigatório.');
-        if (!form.email.trim() || !form.email.includes('@')) return setFormError('Email inválido.');
-        if (!form.whatsapp.trim()) return setFormError('WhatsApp é obrigatório.');
-        if (!/^\d{10,20}$/.test(form.whatsapp.trim())) return setFormError('WhatsApp deve conter apenas dígitos (10–20 caracteres).');
-        if (!form.vendedor_id.trim()) return setFormError('Vendedor ID é obrigatório.');
+        const errors: Record<string, string> = {};
+        if (!form.nome.trim()) errors.nome = 'Obrigatório.';
+        if (!form.email.trim() || !form.email.includes('@')) errors.email = 'Email inválido.';
+        if (!form.whatsapp.trim()) errors.whatsapp = 'Obrigatório.';
+        else if (!/^\d{10,20}$/.test(form.whatsapp.trim())) errors.whatsapp = 'Somente dígitos (10–20).';
+        if (!form.vendedor_id.trim()) errors.vendedor_id = 'Obrigatório.';
+        if (Object.keys(errors).length > 0) {
+            setFieldErrors(errors);
+            const shaking = Object.keys(errors).reduce<Record<string, boolean>>((acc, k) => { acc[k] = true; return acc; }, {});
+            setShakingFields(shaking);
+            setTimeout(() => setShakingFields({}), 400);
+            return;
+        }
+        setFieldErrors({});
 
         setFormSaving(true);
         try {
@@ -406,9 +428,8 @@ function CorretoresTab() {
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
             if (!res.ok) {
-                // data.error pode ser um objeto ZodError — nunca renderizar diretamente
-                const msg = typeof data.error === 'string' ? data.error : 'Dados inválidos. Verifique os campos obrigatórios.';
-                setFormError(msg);
+                const msg = typeof data.error === 'string' ? data.error : 'Erro ao salvar. Tente novamente.';
+                setApiError(msg);
                 return;
             }
             load();
@@ -568,27 +589,51 @@ function CorretoresTab() {
                                     }
                                 </div>
                                 <div className="flex-1">
-                                    <Field label="Nome *" value={form.nome} onChange={v => setForm(p => ({ ...p, nome: v }))} placeholder="João Silva" />
+                                    <Field
+                                        label="Nome *"
+                                        value={form.nome}
+                                        onChange={v => { setForm(p => ({ ...p, nome: v })); setFieldErrors(p => ({ ...p, nome: '' })); }}
+                                        placeholder="João Silva"
+                                        error={fieldErrors.nome}
+                                        shake={shakingFields.nome}
+                                    />
                                 </div>
                             </div>
 
-                            <Field label="Email *" type="email" value={form.email} onChange={v => setForm(p => ({ ...p, email: v }))} placeholder="joao@guetro.com.br" />
+                            <Field
+                                label="Email *"
+                                type="email"
+                                value={form.email}
+                                onChange={v => { setForm(p => ({ ...p, email: v })); setFieldErrors(p => ({ ...p, email: '' })); }}
+                                placeholder="joao@guetro.com.br"
+                                error={fieldErrors.email}
+                                shake={shakingFields.email}
+                            />
 
                             <div className="grid grid-cols-2 gap-3">
                                 <Field
                                     label="WhatsApp *"
                                     value={form.whatsapp}
-                                    onChange={v => setForm(p => ({ ...p, whatsapp: v.replace(/\D/g, '') }))}
+                                    onChange={v => { setForm(p => ({ ...p, whatsapp: v.replace(/\D/g, '') })); setFieldErrors(p => ({ ...p, whatsapp: '' })); }}
                                     placeholder="5511999887766"
                                     inputMode="numeric"
+                                    error={fieldErrors.whatsapp}
+                                    shake={shakingFields.whatsapp}
                                 />
-                                <Field label="Vendedor ID *" value={form.vendedor_id} onChange={v => setForm(p => ({ ...p, vendedor_id: v }))} placeholder="UUID do Painel" />
+                                <Field
+                                    label="Vendedor ID *"
+                                    value={form.vendedor_id}
+                                    onChange={v => { setForm(p => ({ ...p, vendedor_id: v })); setFieldErrors(p => ({ ...p, vendedor_id: '' })); }}
+                                    placeholder="UUID do Painel"
+                                    error={fieldErrors.vendedor_id}
+                                    shake={shakingFields.vendedor_id}
+                                />
                             </div>
 
                             <Field label="URL da Foto" value={form.foto_url} onChange={v => setForm(p => ({ ...p, foto_url: v }))} placeholder="https://..." />
 
-                            {formError && (
-                                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-lg">{formError}</div>
+                            {apiError && (
+                                <p className="text-xs text-red-400 text-center">{apiError}</p>
                             )}
 
                             <div className="flex gap-3 pt-1">
