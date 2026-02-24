@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, RotateCw, Settings, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, RotateCw, Settings, SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
 import { cn, formatPhone } from '../lib/utils';
 import type { Lead } from '../lib/types';
 
@@ -40,6 +40,7 @@ export function Sidebar({
     const [statusFilter, setStatusFilter] = useState<(typeof STATUS_FILTERS)[number]['value']>('all');
     const [corretorFilter, setCorretorFilter] = useState('all');
     const [filtersOpen, setFiltersOpen] = useState(false);
+    const [corretorMenuOpen, setCorretorMenuOpen] = useState(false);
 
     const fetchLeads = async () => {
         setLoading(true);
@@ -82,6 +83,10 @@ export function Sidebar({
 
     const activeFiltersCount = Number(statusFilter !== 'all') + Number(corretorFilter !== 'all');
     const hasFilters = activeFiltersCount > 0;
+    const selectedCorretorLabel =
+        corretorFilter === 'all'
+            ? 'Todos os corretores'
+            : corretorOptions.find((item) => item.value === corretorFilter)?.label || 'Corretor';
 
     return (
         <div className="w-full md:w-80 lg:w-[23rem] h-full min-h-0 flex flex-col bg-slate-900">
@@ -119,17 +124,25 @@ export function Sidebar({
                 <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-950">
                     <button
                         type="button"
-                        onClick={() => setFiltersOpen((prev) => !prev)}
+                        onClick={() =>
+                            setFiltersOpen((prev) => {
+                                if (prev) setCorretorMenuOpen(false);
+                                return !prev;
+                            })
+                        }
                         className="w-full px-2.5 py-2 flex items-center justify-between text-xs text-slate-300"
                     >
                         <span className="flex items-center gap-2 text-slate-300">
                             <SlidersHorizontal size={13} className="text-teal-300" />
                             Filtros
-                            {hasFilters && (
-                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-400/20 text-teal-300 border border-teal-400/30">
-                                    {activeFiltersCount}
-                                </span>
-                            )}
+                            <span
+                                className={cn(
+                                    'inline-flex min-w-5 h-4 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold bg-teal-400/20 text-teal-300 border border-teal-400/30 tabular-nums transition-opacity',
+                                    !hasFilters && 'opacity-0'
+                                )}
+                            >
+                                {activeFiltersCount}
+                            </span>
                         </span>
                         <ChevronDown size={14} className={cn('text-slate-500 transition-transform', filtersOpen && 'rotate-180')} />
                     </button>
@@ -152,19 +165,44 @@ export function Sidebar({
                                     </button>
                                 ))}
                             </div>
-                            <div className="mt-2">
-                                <select
-                                    value={corretorFilter}
-                                    onChange={(e) => setCorretorFilter(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-teal-400/30"
+                            <div className="mt-2 relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setCorretorMenuOpen((prev) => !prev)}
+                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-teal-400/30 flex items-center justify-between gap-2"
                                 >
-                                    <option value="all">Todos os corretores</option>
-                                    {corretorOptions.map((corretor) => (
-                                        <option key={corretor.value} value={corretor.value}>
-                                            {corretor.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <span className="truncate">{selectedCorretorLabel}</span>
+                                    <ChevronDown size={13} className={cn('shrink-0 text-slate-500 transition-transform', corretorMenuOpen && 'rotate-180')} />
+                                </button>
+                                {corretorMenuOpen && (
+                                    <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-slate-700 bg-slate-900 shadow-xl">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setCorretorFilter('all');
+                                                setCorretorMenuOpen(false);
+                                            }}
+                                            className="w-full px-2.5 py-2 text-left text-xs text-slate-300 hover:bg-slate-800 flex items-center justify-between gap-2"
+                                        >
+                                            <span className="truncate">Todos os corretores</span>
+                                            {corretorFilter === 'all' && <Check size={12} className="text-teal-300 shrink-0" />}
+                                        </button>
+                                        {corretorOptions.map((corretor) => (
+                                            <button
+                                                key={corretor.value}
+                                                type="button"
+                                                onClick={() => {
+                                                    setCorretorFilter(corretor.value);
+                                                    setCorretorMenuOpen(false);
+                                                }}
+                                                className="w-full px-2.5 py-2 text-left text-xs text-slate-300 hover:bg-slate-800 flex items-center justify-between gap-2"
+                                            >
+                                                <span className="truncate">{corretor.label}</span>
+                                                {corretorFilter === corretor.value && <Check size={12} className="text-teal-300 shrink-0" />}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                             <div className="mt-2 h-4">
                                 <button
@@ -172,6 +210,7 @@ export function Sidebar({
                                     onClick={() => {
                                         setStatusFilter('all');
                                         setCorretorFilter('all');
+                                        setCorretorMenuOpen(false);
                                     }}
                                     className={cn(
                                         'text-[11px] font-medium text-teal-300 hover:text-teal-200 transition-colors',
@@ -185,7 +224,7 @@ export function Sidebar({
                     )}
                 </div>
                 <div className="mt-2 text-[11px] text-slate-500">
-                    Exibindo {filtered.length} de {leads.length} leads{hasFilters ? ' filtrados' : ''}
+                    Exibindo {filtered.length} de {leads.length} leads
                 </div>
             </div>
 

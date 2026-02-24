@@ -57,7 +57,7 @@ function Field({ label, value, onChange, placeholder, type = 'text', inputMode }
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}
                 inputMode={inputMode}
-                className="w-full px-3 py-2.5 text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-teal-400/30 focus:border-teal-400/30 transition-all"
+                className="w-full px-3 py-2.5 text-sm bg-slate-900 border border-slate-700 text-slate-200 rounded-lg placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-400/30 focus:border-teal-400/30 transition-all"
             />
         </div>
     );
@@ -73,7 +73,7 @@ function Stepper({ label, hint, value, onChange, unit = '', min = 1, max = 300 }
     max?: number;
 }) {
     return (
-        <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-3.5 md:p-4 min-w-0">
+        <div className="bg-slate-900 border border-slate-700 rounded-xl p-3.5 md:p-4 min-w-0">
             <p className="text-xs font-semibold text-slate-300 mb-0.5">{label}</p>
             <p className="text-[11px] text-slate-500 mb-4 leading-snug">{hint}</p>
             <div className="flex items-center justify-between gap-2">
@@ -182,7 +182,7 @@ function PromptTab() {
             <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
-                className="flex-1 w-full font-mono text-sm bg-[#0d1117] text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-teal-400/30 min-h-[420px] border border-white/[0.07]"
+                className="flex-1 w-full font-mono text-sm bg-slate-900 text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-teal-400/30 min-h-[420px] border border-slate-700"
                 spellCheck={false}
                 placeholder="Insira o prompt do bot aqui..."
             />
@@ -249,7 +249,7 @@ function SettingsTab() {
                     const dirty = drafts[s.key] !== s.value;
                     const isLong = (s.value?.length ?? 0) > 120;
                     return (
-                        <div key={s.key} className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-4">
+                        <div key={s.key} className="bg-slate-900 border border-slate-700 rounded-xl p-4">
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="min-w-0">
                                     <code className="text-xs font-bold text-teal-400 bg-teal-400/10 border border-teal-400/20 px-1.5 py-0.5 rounded">
@@ -280,14 +280,14 @@ function SettingsTab() {
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
                                     rows={4}
-                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-teal-400/30 font-mono placeholder:text-slate-600"
+                                    className="w-full text-sm bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-teal-400/30 font-mono placeholder:text-slate-600"
                                 />
                             ) : (
                                 <input
                                     type="text"
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
-                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-400/30"
+                                    className="w-full text-sm bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-400/30"
                                 />
                             )}
                         </div>
@@ -392,9 +392,9 @@ function CorretoresTab() {
                 <div className="text-slate-600 text-sm">Carregando...</div>
             ) : (
                 <>
-                <div className="bg-[#1e2433] border border-white/[0.08] rounded-xl overflow-hidden hidden md:block">
+                <div className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden hidden md:block">
                     <table className="w-full text-sm">
-                        <thead className="bg-[#161d2e] border-b border-white/[0.07]">
+                        <thead className="bg-slate-900 border-b border-slate-700">
                             <tr>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Corretor</th>
                                 <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide hidden md:table-cell">WhatsApp</th>
@@ -458,7 +458,7 @@ function CorretoresTab() {
                 </div>
                 <div className="md:hidden flex flex-col gap-2.5">
                     {corretores.map((c) => (
-                        <div key={c.id} className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-3">
+                        <div key={c.id} className="bg-slate-900 border border-slate-700 rounded-xl p-3">
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <Avatar nome={c.nome} foto_url={c.foto_url} size="sm" />
@@ -498,7 +498,7 @@ function CorretoresTab() {
                         </div>
                     ))}
                     {corretores.length === 0 && (
-                        <div className="px-4 py-10 text-center text-slate-600 bg-[#1e2433] border border-white/[0.08] rounded-xl">
+                        <div className="px-4 py-10 text-center text-slate-600 bg-slate-900 border border-slate-700 rounded-xl">
                             Nenhum corretor cadastrado.
                         </div>
                     )}
@@ -509,8 +509,8 @@ function CorretoresTab() {
             {/* Modal */}
             {formOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4">
-                    <div className="bg-[#1a2030] border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-md">
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07]">
+                    <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
                             <h3 className="font-bold text-slate-100">{editTarget ? 'Editar Corretor' : 'Novo Corretor'}</h3>
                             <button onClick={closeForm} className="p-1.5 text-slate-500 hover:text-slate-300 hover:bg-white/5 rounded-lg transition-colors">
                                 <X size={17} />
@@ -519,7 +519,7 @@ function CorretoresTab() {
                         <form onSubmit={submitForm} className="p-5 flex flex-col gap-4">
                             {/* Avatar preview + nome */}
                             <div className="flex items-center gap-3">
-                                <div className="w-14 h-14 rounded-full overflow-hidden bg-teal-400/10 border border-white/[0.08] flex items-center justify-center text-lg font-bold text-teal-300 shrink-0">
+                                <div className="w-14 h-14 rounded-full overflow-hidden bg-teal-400/10 border border-slate-700 flex items-center justify-center text-lg font-bold text-teal-300 shrink-0">
                                     {form.foto_url
                                         ? <img src={form.foto_url} alt="" className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
                                         : (form.nome.charAt(0)?.toUpperCase() || <User size={20} className="text-teal-400/50" />)
@@ -550,7 +550,7 @@ function CorretoresTab() {
                             )}
 
                             <div className="flex gap-3 pt-1">
-                                <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-white/[0.08] text-slate-400 rounded-lg text-sm font-medium hover:bg-white/5 transition-colors">
+                                <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-slate-700 text-slate-400 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors">
                                     Cancelar
                                 </button>
                                 <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2">
@@ -591,8 +591,8 @@ export default function ConfigPage() {
     };
 
     return (
-        <div className="h-full min-h-full bg-[#0d1117] flex flex-col">
-            <div className="bg-[#111827] border-b border-white/[0.06] px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
+        <div className="h-full min-h-full bg-slate-950 flex flex-col">
+            <div className="bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"
                     className="flex items-center gap-2 text-slate-500 hover:text-teal-400 text-sm font-medium transition-colors"
@@ -613,7 +613,7 @@ export default function ConfigPage() {
                 </button>
             </div>
 
-            <div className="bg-[#111827] border-b border-white/[0.06] px-2 sm:px-6">
+            <div className="bg-slate-950 border-b border-slate-800 px-2 sm:px-6">
                 <div className="flex gap-1 overflow-x-auto">
                     {TABS.map(t => (
                         <button
