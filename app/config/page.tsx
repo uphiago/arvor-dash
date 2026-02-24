@@ -384,6 +384,14 @@ function CorretoresTab() {
     const submitForm = async (e: React.FormEvent) => {
         e.preventDefault();
         setFormError('');
+
+        // Validação client-side — evita round-trip e garante que formError é sempre string
+        if (!form.nome.trim()) return setFormError('Nome é obrigatório.');
+        if (!form.email.trim() || !form.email.includes('@')) return setFormError('Email inválido.');
+        if (!form.whatsapp.trim()) return setFormError('WhatsApp é obrigatório.');
+        if (!/^\d{10,20}$/.test(form.whatsapp.trim())) return setFormError('WhatsApp deve conter apenas dígitos (10–20 caracteres).');
+        if (!form.vendedor_id.trim()) return setFormError('Vendedor ID é obrigatório.');
+
         setFormSaving(true);
         try {
             const payload = {
@@ -397,7 +405,12 @@ function CorretoresTab() {
             const method = editTarget ? 'PUT' : 'POST';
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
-            if (!res.ok) { setFormError(data.error ?? 'Erro ao salvar.'); return; }
+            if (!res.ok) {
+                // data.error pode ser um objeto ZodError — nunca renderizar diretamente
+                const msg = typeof data.error === 'string' ? data.error : 'Dados inválidos. Verifique os campos obrigatórios.';
+                setFormError(msg);
+                return;
+            }
             load();
             closeForm();
         } finally {
