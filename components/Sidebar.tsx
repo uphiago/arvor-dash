@@ -62,7 +62,7 @@ export function Sidebar({
         if (acc.some((item) => item.value === value)) return acc;
         acc.push({ value, label: lead.corretor_nome?.trim() || 'Sem corretor' });
         return acc;
-    }, []);
+    }, []).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
 
     const filtered = leads.filter((lead) => {
         if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
