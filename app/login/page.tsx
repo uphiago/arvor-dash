@@ -28,11 +28,12 @@ export default function LoginPage() {
     return (
         <div
             className="h-full min-h-full flex items-center justify-center px-4 py-8 bg-slate-950"
+            style={{ backgroundImage: 'radial-gradient(circle at 50% -10%, rgba(45,212,191,0.10), transparent 55%)' }}
         >
             <div className="w-full max-w-sm">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-sm">
+                <div className="glass-surface rounded-2xl p-8 shadow-sm">
                     <div className="flex flex-col items-center mb-8">
-                        <div className="w-14 h-14 bg-indigo-500/15 rounded-2xl flex items-center justify-center mb-4 text-indigo-300 border border-indigo-500/30">
+                        <div className="w-14 h-14 bg-teal-400/15 rounded-2xl flex items-center justify-center mb-4 text-teal-300 border border-teal-400/30">
                             <Lock size={26} />
                         </div>
                         <h1 className="text-xl font-bold text-slate-100">Acesso Restrito</h1>
@@ -46,7 +47,7 @@ export default function LoginPage() {
                                 type="text"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/40 outline-none transition-all"
+                                className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-teal-400/40 focus:border-teal-400/40 outline-none transition-all"
                                 placeholder="Seu usuário"
                             />
                         </div>
@@ -56,7 +57,7 @@ export default function LoginPage() {
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/40 outline-none transition-all"
+                                className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:ring-1 focus:ring-teal-400/40 focus:border-teal-400/40 outline-none transition-all"
                                 placeholder="••••••••"
                             />
                         </div>
@@ -67,7 +68,7 @@ export default function LoginPage() {
                         )}
                         <button
                             type="submit"
-                            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-500 transition-colors text-sm font-medium active:scale-[0.98] mt-2"
+                            className="w-full bg-teal-700 text-white py-2.5 rounded-lg hover:bg-teal-600 transition-colors text-sm font-medium active:scale-[0.98] mt-2"
                         >
                             Entrar na Plataforma
                         </button>

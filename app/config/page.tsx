@@ -57,7 +57,7 @@ function Field({ label, value, onChange, placeholder, type = 'text', inputMode }
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}
                 inputMode={inputMode}
-                className="w-full px-3 py-2.5 text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 focus:border-indigo-500/30 transition-all"
+                className="w-full px-3 py-2.5 text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-teal-400/30 focus:border-teal-400/30 transition-all"
             />
         </div>
     );
@@ -100,7 +100,7 @@ function Avatar({ nome, foto_url, size = 'md' }: { nome: string; foto_url?: stri
     const initials = nome.trim().split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
     const cls = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm';
     return (
-        <div className={cn('rounded-full overflow-hidden bg-indigo-500/20 border border-white/[0.08] flex items-center justify-center font-semibold text-indigo-300 shrink-0', cls)}>
+        <div className={cn('rounded-full overflow-hidden bg-teal-400/20 border border-white/[0.08] flex items-center justify-center font-semibold text-teal-300 shrink-0', cls)}>
             {foto_url
                 ? <img src={foto_url} alt={nome} className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
                 : initials
@@ -171,7 +171,7 @@ function PromptTab() {
                     disabled={saving}
                     className={cn(
                         'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                        saved ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-500'
+                        saved ? 'bg-teal-700 text-white' : 'bg-teal-700 text-white hover:bg-teal-600'
                     )}
                 >
                     {saving ? <RotateCw size={15} className="animate-spin" /> : saved ? <Check size={15} /> : <Save size={15} />}
@@ -182,7 +182,7 @@ function PromptTab() {
             <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
-                className="flex-1 w-full font-mono text-sm bg-[#0d1117] text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500/30 min-h-[420px] border border-white/[0.07]"
+                className="flex-1 w-full font-mono text-sm bg-[#0d1117] text-slate-200 p-4 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-teal-400/30 min-h-[420px] border border-white/[0.07]"
                 spellCheck={false}
                 placeholder="Insira o prompt do bot aqui..."
             />
@@ -252,7 +252,7 @@ function SettingsTab() {
                         <div key={s.key} className="bg-[#1e2433] border border-white/[0.08] rounded-xl p-4">
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="min-w-0">
-                                    <code className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded">
+                                    <code className="text-xs font-bold text-teal-400 bg-teal-400/10 border border-teal-400/20 px-1.5 py-0.5 rounded">
                                         {s.key}
                                     </code>
                                     {s.description && (
@@ -265,9 +265,9 @@ function SettingsTab() {
                                     className={cn(
                                         'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors',
                                         saved[s.key]
-                                            ? 'bg-emerald-600 text-white'
+                                            ? 'bg-teal-700 text-white'
                                             : dirty
-                                                ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                                                ? 'bg-teal-700 text-white hover:bg-teal-600'
                                                 : 'bg-white/[0.04] text-slate-600 cursor-not-allowed'
                                     )}
                                 >
@@ -280,14 +280,14 @@ function SettingsTab() {
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
                                     rows={4}
-                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-indigo-500/30 font-mono placeholder:text-slate-600"
+                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 resize-y focus:outline-none focus:ring-1 focus:ring-teal-400/30 font-mono placeholder:text-slate-600"
                                 />
                             ) : (
                                 <input
                                     type="text"
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
-                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                                    className="w-full text-sm bg-[#0f1520] border border-white/[0.08] text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-400/30"
                                 />
                             )}
                         </div>
@@ -382,7 +382,7 @@ function CorretoresTab() {
                 <h2 className="font-semibold text-slate-200">Corretores</h2>
                 <button
                     onClick={openNew}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors"
                 >
                     <Plus size={15} /> Novo Corretor
                 </button>
@@ -426,19 +426,19 @@ function CorretoresTab() {
                                             className={cn(
                                                 'flex items-center justify-center gap-1.5 w-20 py-1 rounded-lg text-xs font-semibold border transition-all',
                                                 c.ativo
-                                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
+                                                    ? 'bg-teal-400/10 text-teal-400 border-teal-400/20 hover:bg-teal-400/20'
                                                     : 'bg-white/[0.04] text-slate-500 border-white/[0.08] hover:bg-white/[0.08]',
                                                 togglingId === c.id && 'opacity-40 cursor-not-allowed'
                                             )}
                                         >
-                                            <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-emerald-400' : 'bg-slate-600')} />
+                                            <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-teal-400' : 'bg-slate-600')} />
                                             {togglingId === c.id ? '...' : c.ativo ? 'Ativo' : 'Inativo'}
                                         </button>
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <button
                                             onClick={() => openEdit(c)}
-                                            className="p-1.5 text-slate-600 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-md transition-colors"
+                                            className="p-1.5 text-slate-600 hover:text-teal-400 hover:bg-teal-400/10 rounded-md transition-colors"
                                             title="Editar"
                                         >
                                             <Pencil size={14} />
@@ -469,7 +469,7 @@ function CorretoresTab() {
                                 </div>
                                 <button
                                     onClick={() => openEdit(c)}
-                                    className="p-2 text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-md transition-colors shrink-0"
+                                    className="p-2 text-slate-400 hover:text-teal-300 hover:bg-teal-400/10 rounded-md transition-colors shrink-0"
                                     title="Editar"
                                 >
                                     <Pencil size={16} />
@@ -486,12 +486,12 @@ function CorretoresTab() {
                                     className={cn(
                                         'flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold border transition-all',
                                         c.ativo
-                                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
+                                            ? 'bg-teal-400/10 text-teal-400 border-teal-400/20 hover:bg-teal-400/20'
                                             : 'bg-white/[0.04] text-slate-500 border-white/[0.08] hover:bg-white/[0.08]',
                                         togglingId === c.id && 'opacity-40 cursor-not-allowed'
                                     )}
                                 >
-                                    <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-emerald-400' : 'bg-slate-600')} />
+                                    <span className={cn('w-1.5 h-1.5 rounded-full', c.ativo ? 'bg-teal-400' : 'bg-slate-600')} />
                                     {togglingId === c.id ? 'Atualizando...' : c.ativo ? 'Ativo' : 'Inativo'}
                                 </button>
                             </div>
@@ -519,10 +519,10 @@ function CorretoresTab() {
                         <form onSubmit={submitForm} className="p-5 flex flex-col gap-4">
                             {/* Avatar preview + nome */}
                             <div className="flex items-center gap-3">
-                                <div className="w-14 h-14 rounded-full overflow-hidden bg-indigo-500/10 border border-white/[0.08] flex items-center justify-center text-lg font-bold text-indigo-300 shrink-0">
+                                <div className="w-14 h-14 rounded-full overflow-hidden bg-teal-400/10 border border-white/[0.08] flex items-center justify-center text-lg font-bold text-teal-300 shrink-0">
                                     {form.foto_url
                                         ? <img src={form.foto_url} alt="" className="w-full h-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-                                        : (form.nome.charAt(0)?.toUpperCase() || <User size={20} className="text-indigo-400/50" />)
+                                        : (form.nome.charAt(0)?.toUpperCase() || <User size={20} className="text-teal-400/50" />)
                                     }
                                 </div>
                                 <div className="flex-1">
@@ -553,7 +553,7 @@ function CorretoresTab() {
                                 <button type="button" onClick={closeForm} className="flex-1 py-2.5 border border-white/[0.08] text-slate-400 rounded-lg text-sm font-medium hover:bg-white/5 transition-colors">
                                     Cancelar
                                 </button>
-                                <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition-colors flex items-center justify-center gap-2">
+                                <button type="submit" disabled={formSaving} className="flex-1 py-2.5 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2">
                                     {formSaving && <RotateCw size={14} className="animate-spin" />}
                                     {editTarget ? 'Salvar' : 'Cadastrar'}
                                 </button>
@@ -595,7 +595,7 @@ export default function ConfigPage() {
             <div className="bg-[#111827] border-b border-white/[0.06] px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"
-                    className="flex items-center gap-2 text-slate-500 hover:text-indigo-400 text-sm font-medium transition-colors"
+                    className="flex items-center gap-2 text-slate-500 hover:text-teal-400 text-sm font-medium transition-colors"
                 >
                     <ArrowLeft size={15} /> Voltar
                 </Link>
@@ -622,7 +622,7 @@ export default function ConfigPage() {
                             className={cn(
                                 'px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                                 tab === t.id
-                                    ? 'border-indigo-500 text-indigo-400'
+                                    ? 'border-teal-400 text-teal-400'
                                     : 'border-transparent text-slate-500 hover:text-slate-300'
                             )}
                         >

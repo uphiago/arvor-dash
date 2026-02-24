@@ -15,8 +15,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-    lead: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-    qualificado: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    lead: 'bg-slate-700/60 text-slate-200 border border-slate-600',
+    qualificado: 'bg-teal-400/15 text-teal-300 border border-teal-400/30',
     frio: 'bg-slate-700/60 text-slate-300 border border-slate-600',
 };
 
@@ -93,7 +93,7 @@ export function ChatWindow({
                     <button onClick={onBack} className="md:hidden text-slate-400 hover:bg-slate-800 p-2 rounded-full transition-colors shrink-0">
                         <ArrowLeft size={18} />
                     </button>
-                    <div className="w-9 h-9 rounded-full bg-indigo-600/80 border border-indigo-400/30 flex items-center justify-center text-white shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-teal-700/80 border border-teal-400/30 flex items-center justify-center text-white shrink-0">
                         <Phone size={17} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export function ChatWindow({
                         href={`https://wa.me/${waPhone}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 hover:bg-emerald-500/10 text-emerald-300 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        className="p-2 hover:bg-teal-400/10 text-teal-300 rounded-lg flex items-center gap-1.5 text-xs font-medium transition-colors"
                         title="Abrir no WhatsApp"
                     >
                         <Phone size={15} /> <span className="hidden md:inline">WhatsApp</span>
@@ -153,9 +153,9 @@ export function ChatWindow({
                 {loading && messages.length === 0 ? (
                     <div className="flex flex-col gap-3 max-w-3xl mx-auto">
                         <div className="self-start"><Skeleton className="h-12 w-48 rounded-2xl bg-slate-800" /></div>
-                        <div className="self-end"><Skeleton className="h-20 w-64 rounded-2xl bg-indigo-900/40" /></div>
+                        <div className="self-end"><Skeleton className="h-20 w-64 rounded-2xl bg-teal-900/40" /></div>
                         <div className="self-start"><Skeleton className="h-8 w-36 rounded-2xl bg-slate-800" /></div>
-                        <div className="self-end"><Skeleton className="h-14 w-52 rounded-2xl bg-indigo-900/40" /></div>
+                        <div className="self-end"><Skeleton className="h-14 w-52 rounded-2xl bg-teal-900/40" /></div>
                     </div>
                 ) : (
                     <>
@@ -177,7 +177,7 @@ export function ChatWindow({
                                         'max-w-[88%] md:max-w-[72%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm',
                                         msg.role === 'user'
                                             ? 'self-start glass-surface text-slate-100'
-                                            : 'self-end bg-indigo-500/15 border border-indigo-500/35 text-slate-100'
+                                            : 'self-end bg-teal-400/15 border border-teal-400/35 text-slate-100'
                                     )}
                                 >
                                     <span>{msg.content}</span>

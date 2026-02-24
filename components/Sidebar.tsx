@@ -13,8 +13,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-    lead: 'bg-amber-500/20 text-amber-400',
-    qualificado: 'bg-emerald-500/20 text-emerald-400',
+    lead: 'bg-slate-700/60 text-slate-300',
+    qualificado: 'bg-teal-400/20 text-teal-400',
     frio: 'bg-slate-700 text-slate-400',
 };
 
@@ -86,7 +86,7 @@ export function Sidebar({
     return (
         <div className="w-full md:w-80 lg:w-[23rem] h-full min-h-0 flex flex-col bg-slate-900">
             <div className="px-4 py-3.5 border-b border-slate-800 flex justify-between items-center bg-slate-900 shrink-0">
-                <h1 className="font-semibold text-indigo-400 tracking-tight text-sm">Guetro Leads</h1>
+                <h1 className="font-semibold text-teal-400 tracking-tight text-sm">Guetro Leads</h1>
                 <div className="flex items-center gap-0.5">
                     <button
                         onClick={fetchLeads}
@@ -94,11 +94,11 @@ export function Sidebar({
                         className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-500 hover:text-slate-300"
                         title="Atualizar"
                     >
-                        <RotateCw size={17} className={cn(loading && 'animate-spin text-indigo-400')} />
+                        <RotateCw size={17} className={cn(loading && 'animate-spin text-teal-400')} />
                     </button>
                     <Link
                         href="/config"
-                        className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-500 hover:text-indigo-400"
+                        className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-500 hover:text-teal-400"
                         title="Configurações"
                     >
                         <Settings size={17} />
@@ -113,7 +113,7 @@ export function Sidebar({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar por nome ou telefone..."
-                        className="w-full pl-8 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all"
+                        className="w-full pl-8 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-teal-400/30 transition-all"
                     />
                 </div>
                 <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-950">
@@ -123,10 +123,10 @@ export function Sidebar({
                         className="w-full px-2.5 py-2 flex items-center justify-between text-xs text-slate-300"
                     >
                         <span className="flex items-center gap-2 text-slate-300">
-                            <SlidersHorizontal size={13} className="text-indigo-300" />
+                            <SlidersHorizontal size={13} className="text-teal-300" />
                             Filtros
                             {hasFilters && (
-                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-400/20 text-teal-300 border border-teal-400/30">
                                     {activeFiltersCount}
                                 </span>
                             )}
@@ -144,7 +144,7 @@ export function Sidebar({
                                         className={cn(
                                             'rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-colors',
                                             statusFilter === option.value
-                                                ? 'border-indigo-500/70 bg-indigo-500/20 text-indigo-300'
+                                                ? 'border-teal-400/70 bg-teal-400/20 text-teal-300'
                                                 : 'border-slate-700 bg-slate-900 text-slate-500 hover:text-slate-300'
                                         )}
                                     >
@@ -156,7 +156,7 @@ export function Sidebar({
                                 <select
                                     value={corretorFilter}
                                     onChange={(e) => setCorretorFilter(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-teal-400/30"
                                 >
                                     <option value="all">Todos os corretores</option>
                                     {corretorOptions.map((corretor) => (
@@ -174,7 +174,7 @@ export function Sidebar({
                                         setCorretorFilter('all');
                                     }}
                                     className={cn(
-                                        'text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition-colors',
+                                        'text-[11px] font-medium text-teal-300 hover:text-teal-200 transition-colors',
                                         !hasFilters && 'invisible pointer-events-none'
                                     )}
                                 >
@@ -196,14 +196,14 @@ export function Sidebar({
                         onClick={() => onSelect(lead)}
                         className={cn(
                             'px-4 py-3.5 border-b border-slate-800 cursor-pointer transition-all flex items-center gap-3 hover:bg-slate-800/70',
-                            selectedLead?.id === lead.id && 'bg-indigo-500/10 border-l-2 border-l-indigo-500 pl-[14px]'
+                            selectedLead?.id === lead.id && 'bg-teal-400/10 border-l-2 border-l-teal-400 pl-[14px]'
                         )}
                     >
                         <div className={cn(
                             'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border',
-                            lead.status === 'qualificado' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' :
+                            lead.status === 'qualificado' ? 'bg-teal-400/15 text-teal-400 border-teal-400/20' :
                             lead.status === 'frio'        ? 'bg-slate-800 text-slate-500 border-slate-700' :
-                                                           'bg-amber-500/15 text-amber-400 border-amber-500/20'
+                                                           'bg-slate-700/60 text-slate-300 border-slate-600'
                         )}>
                             {(lead.nome || lead.wa_id).charAt(0).toUpperCase()}
                         </div>

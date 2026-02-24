@@ -88,7 +88,7 @@ export function PinModal({ isOpen, onClose, onSubmit, error, loading }: PinModal
                             value={digit}
                             onChange={(e) => handleChange(i, e.target.value)}
                             onKeyDown={(e) => handleKeyDown(i, e)}
-                            className="w-12 h-14 text-center text-2xl font-bold bg-[#0f172a] border border-white/10 text-slate-100 rounded-xl focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/30 outline-none transition-all"
+                            className="w-12 h-14 text-center text-2xl font-bold bg-[#0f172a] border border-white/10 text-slate-100 rounded-xl focus:border-teal-400/60 focus:ring-1 focus:ring-teal-400/30 outline-none transition-all"
                         />
                     ))}
                 </div>
