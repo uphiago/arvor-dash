@@ -16,15 +16,29 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="flex h-full min-h-0 w-full overflow-hidden bg-slate-950">
-            <div className={cn("h-full w-full md:w-auto", selectedLead ? "hidden md:block" : "block")}>
+        <div className="relative h-full min-h-0 w-full overflow-hidden bg-slate-950 md:flex">
+            <div
+                className={cn(
+                    "absolute inset-0 h-full w-full transition-all duration-300 ease-out md:static md:w-auto",
+                    selectedLead
+                        ? "-translate-x-6 opacity-0 pointer-events-none md:translate-x-0 md:opacity-100 md:pointer-events-auto"
+                        : "translate-x-0 opacity-100"
+                )}
+            >
                 <Sidebar
                     onSelect={setSelectedLead}
                     selectedLead={selectedLead}
                     refreshTrigger={refreshKey}
                 />
             </div>
-            <main className={cn("h-full w-full flex-1 overflow-hidden bg-slate-100", !selectedLead ? "hidden md:block" : "block")}>
+            <main
+                className={cn(
+                    "absolute inset-0 h-full w-full flex-1 overflow-hidden bg-slate-100 transition-all duration-300 ease-out md:static",
+                    selectedLead
+                        ? "translate-x-0 opacity-100"
+                        : "translate-x-6 opacity-0 pointer-events-none md:translate-x-0 md:opacity-100 md:pointer-events-auto"
+                )}
+            >
                 {selectedLead ? (
                     <ChatWindow
                         lead={selectedLead}
