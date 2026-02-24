@@ -591,7 +591,7 @@ export default function ConfigPage() {
     };
 
     return (
-        <div className="h-full min-h-full bg-slate-950 flex flex-col">
+        <div className="h-full min-h-full bg-slate-950 flex flex-col overflow-y-auto">
             <div className="bg-slate-950 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex items-center gap-3 sm:gap-4">
                 <Link
                     href="/"
