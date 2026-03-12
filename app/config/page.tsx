@@ -242,6 +242,40 @@ function PromptTab() {
     );
 }
 
+// ─── PainelProdutosEditor ─────────────────────────────────────────────────────
+
+const OPERADORAS = [
+    { key: 'sulamerica', label: 'SulAmérica' },
+    { key: 'amil',       label: 'Amil' },
+    { key: 'porto',      label: 'Porto Seguro' },
+];
+
+function PainelProdutosEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const parsed: Record<string, string> = (() => { try { return JSON.parse(value || '{}'); } catch { return {}; } })();
+
+    const handleChange = (operadora: string, id: string) => {
+        const next = { ...parsed, [operadora]: id };
+        onChange(JSON.stringify(next));
+    };
+
+    return (
+        <div className="flex flex-col gap-2.5">
+            {OPERADORAS.map(op => (
+                <div key={op.key} className="flex items-center gap-3">
+                    <span className="text-xs font-medium text-slate-400 w-28 shrink-0">{op.label}</span>
+                    <input
+                        type="text"
+                        value={parsed[op.key] ?? ''}
+                        onChange={e => handleChange(op.key, e.target.value)}
+                        placeholder="UUID do produto"
+                        className="flex-1 text-sm bg-slate-950 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-400/30 font-mono placeholder:text-slate-600"
+                    />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 // ─── SettingsTab ──────────────────────────────────────────────────────────────
 
 function SettingsTab() {
@@ -289,7 +323,8 @@ function SettingsTab() {
             <h2 className="font-semibold text-slate-200">Configurações do Sistema</h2>
             <div className="flex flex-col gap-3">
                 {settings.map(s => {
-                    const dirty = drafts[s.key] !== s.value;
+                    const normalize = (v: string) => { try { return JSON.stringify(JSON.parse(v)); } catch { return v; } };
+                    const dirty = normalize(drafts[s.key]) !== normalize(s.value);
                     const isLong = Math.max(s.value?.length ?? 0, drafts[s.key]?.length ?? 0) > 120;
                     return (
                         <div key={s.key} className="bg-slate-900 border border-slate-700 rounded-xl p-4">
@@ -318,7 +353,12 @@ function SettingsTab() {
                                     {saved[s.key] ? 'Salvo' : 'Salvar'}
                                 </button>
                             </div>
-                            {isLong ? (
+                            {s.key === 'painel_produtos' ? (
+                                <PainelProdutosEditor
+                                    value={drafts[s.key] ?? '{}'}
+                                    onChange={v => setDrafts(p => ({ ...p, [s.key]: v }))}
+                                />
+                            ) : isLong ? (
                                 <textarea
                                     value={drafts[s.key] ?? ''}
                                     onChange={e => setDrafts(p => ({ ...p, [s.key]: e.target.value }))}
