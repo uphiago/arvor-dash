@@ -2,11 +2,77 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { FileDown, Phone, RotateCw, ArrowLeft, Trash2, Copy, Check } from 'lucide-react';
+import { FileDown, Phone, RotateCw, ArrowLeft, Trash2, Copy, Check, ChevronRight, ChevronLeft } from 'lucide-react';
 import type { Lead, Message } from '../lib/types';
 import { cn, formatPhone, formatTime } from '../lib/utils';
 import { Skeleton } from './ui/skeleton';
 import { PinModal } from './ui/pin-modal';
+
+const OPERADORA_LABEL: Record<string, string> = {
+    sulamerica: 'SulAmérica',
+    amil: 'Amil',
+    porto: 'Porto Seguro',
+};
+
+const OPERADORA_STYLE: Record<string, string> = {
+    sulamerica: 'bg-blue-50 text-blue-700 border-blue-200',
+    amil: 'bg-purple-50 text-purple-700 border-purple-200',
+    porto: 'bg-orange-50 text-orange-700 border-orange-200',
+};
+
+function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
+    if (!value) return null;
+    return (
+        <div>
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">{label}</p>
+            <p className="text-sm text-slate-700 leading-snug break-words">{value}</p>
+        </div>
+    );
+}
+
+function LeadInfoPanel({ lead }: { lead: Lead }) {
+    const operadoraLabel = lead.operadora ? (OPERADORA_LABEL[lead.operadora] ?? lead.operadora) : null;
+    const operadoraStyle = lead.operadora ? (OPERADORA_STYLE[lead.operadora] ?? 'bg-slate-100 text-slate-600 border-slate-200') : null;
+
+    const hasAnyData = lead.cidade || lead.idades || lead.num_pessoas || lead.cnpj_ou_pf || lead.hospital || lead.operadora || lead.obs;
+
+    return (
+        <div className="flex flex-col gap-4 p-4 h-full overflow-y-auto">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Dados do Lead</p>
+
+            {operadoraLabel && operadoraStyle && (
+                <div>
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Operadora</p>
+                    <span className={cn('inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border', operadoraStyle)}>
+                        {operadoraLabel}
+                    </span>
+                </div>
+            )}
+
+            <InfoRow label="Cidade" value={lead.cidade} />
+            <InfoRow label="Beneficiários" value={lead.num_pessoas} />
+            <InfoRow label="Idades" value={lead.idades} />
+            <InfoRow label="Contratação" value={lead.cnpj_ou_pf} />
+            <InfoRow label="Hospital preferido" value={lead.hospital} />
+
+            {lead.obs && (
+                <div>
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Observações</p>
+                    <p className="text-sm text-slate-600 leading-snug break-words whitespace-pre-wrap">{lead.obs}</p>
+                </div>
+            )}
+
+            {!hasAnyData && (
+                <p className="text-xs text-slate-400 text-center mt-4">Nenhum dado coletado ainda.</p>
+            )}
+
+            <div className="mt-auto pt-2 border-t border-slate-100">
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Entrada</p>
+                <p className="text-xs text-slate-500">{new Date(lead.criado_em).toLocaleString('pt-BR')}</p>
+            </div>
+        </div>
+    );
+}
 
 const STATUS_LABEL: Record<string, string> = {
     lead: 'Novo',
@@ -35,6 +101,7 @@ export function ChatWindow({
     const [pinError, setPinError] = useState('');
     const [deleting, setDeleting] = useState(false);
     const [copiedPhone, setCopiedPhone] = useState(false);
+    const [infoPanelOpen, setInfoPanelOpen] = useState(true);
     const printRef = useRef<HTMLDivElement>(null);
 
     const fetchMessages = async () => {
@@ -98,7 +165,9 @@ export function ChatWindow({
     };
 
     return (
-        <div className="relative flex flex-col h-full min-h-0 bg-slate-100">
+        <div className="relative flex flex-col h-full min-h-0 bg-slate-100 md:flex-row">
+        {/* Main chat column */}
+        <div className="flex flex-col flex-1 min-w-0 h-full min-h-0">
             {/* Header */}
             <div
                 className="select-none min-h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 py-2 md:px-5 shadow-sm z-10 shrink-0"
@@ -167,6 +236,13 @@ export function ChatWindow({
                     >
                         <Trash2 size={15} />
                     </button>
+                    <button
+                        onClick={() => setInfoPanelOpen(p => !p)}
+                        className="select-none p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 hidden md:flex items-center gap-1.5 text-xs font-medium transition-colors"
+                        title={infoPanelOpen ? 'Ocultar dados' : 'Ver dados'}
+                    >
+                        {infoPanelOpen ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+                    </button>
                 </div>
             </div>
 
@@ -227,6 +303,15 @@ export function ChatWindow({
                 error={pinError}
                 loading={deleting}
             />
+        </div>
+
+        {/* Info sidebar — desktop only */}
+        <div className={cn(
+            'hidden md:flex flex-col bg-white border-l border-slate-200 shrink-0 overflow-hidden transition-all duration-200',
+            infoPanelOpen ? 'w-64' : 'w-0'
+        )}>
+            {infoPanelOpen && <LeadInfoPanel lead={lead} />}
+        </div>
         </div>
     );
 }

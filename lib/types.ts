@@ -9,6 +9,7 @@ export interface Lead {
   num_pessoas: string | null
   cnpj_ou_pf: string | null
   hospital: string | null
+  operadora: string | null
   obs: string | null
   criado_em: string
   atualizado_em: string
