@@ -33,7 +33,7 @@ function InfoRow({ label, value }: { label: string; value: string | null | undef
 function LeadInfoPanel({ lead, onClose }: { lead: Lead; onClose?: () => void }) {
     const operadoraLabel = lead.operadora ? (OPERADORA_LABEL[lead.operadora] ?? lead.operadora) : null;
     const operadoraStyle = lead.operadora ? (OPERADORA_STYLE[lead.operadora] ?? 'bg-slate-100 text-slate-600 border-slate-200') : null;
-    const hasAnyData = lead.cidade || lead.idades || lead.num_pessoas || lead.cnpj_ou_pf || lead.hospital || lead.operadora || lead.obs;
+    const waPhone = lead.wa_id.split('@')[0];
 
     return (
         <div className="flex flex-col h-full">
@@ -47,30 +47,50 @@ function LeadInfoPanel({ lead, onClose }: { lead: Lead; onClose?: () => void }) 
             </div>
 
             <div className="flex flex-col gap-4 p-4 overflow-y-auto flex-1">
-                {operadoraLabel && operadoraStyle && (
+
+                {/* Identificação */}
+                <InfoRow label="Nome" value={lead.nome} />
+                <InfoRow label="Telefone" value={lead.telefone || (waPhone ? `+${waPhone}` : null)} />
+                <InfoRow label="Corretor" value={lead.corretor_nome} />
+
+                {lead.status && (
+                    <div>
+                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Status</p>
+                        <span className={cn('inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold', STATUS_STYLE[lead.status])}>
+                            {STATUS_LABEL[lead.status]}
+                        </span>
+                    </div>
+                )}
+
+                {/* Operadora */}
+                {operadoraLabel && operadoraStyle ? (
                     <div>
                         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Operadora</p>
                         <span className={cn('inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border', operadoraStyle)}>
                             {operadoraLabel}
                         </span>
                     </div>
-                )}
-
-                <InfoRow label="Cidade" value={lead.cidade} />
-                <InfoRow label="Beneficiários" value={lead.num_pessoas} />
-                <InfoRow label="Idades" value={lead.idades} />
-                <InfoRow label="Contratação" value={lead.cnpj_ou_pf} />
-                <InfoRow label="Hospital preferido" value={lead.hospital} />
-
-                {lead.obs && (
+                ) : (
                     <div>
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Observações</p>
-                        <p className="text-sm text-slate-600 leading-snug break-words whitespace-pre-wrap">{lead.obs}</p>
+                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Operadora</p>
+                        <p className="text-sm text-slate-400 italic">Não identificada</p>
                     </div>
                 )}
 
-                {!hasAnyData && (
-                    <p className="text-xs text-slate-400 text-center mt-4">Nenhum dado coletado ainda.</p>
+                {/* Plano */}
+                <div className="border-t border-slate-100 pt-4 flex flex-col gap-4">
+                    <InfoRow label="Cidade" value={lead.cidade} />
+                    <InfoRow label="Beneficiários" value={lead.num_pessoas} />
+                    <InfoRow label="Idades" value={lead.idades} />
+                    <InfoRow label="Contratação" value={lead.cnpj_ou_pf} />
+                    <InfoRow label="Hospital preferido" value={lead.hospital} />
+                </div>
+
+                {lead.obs && (
+                    <div className="border-t border-slate-100 pt-4">
+                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Observações</p>
+                        <p className="text-sm text-slate-600 leading-snug break-words whitespace-pre-wrap">{lead.obs}</p>
+                    </div>
                 )}
 
                 <div className="mt-auto pt-2 border-t border-slate-100">
