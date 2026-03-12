@@ -248,6 +248,7 @@ const OPERADORAS = [
     { key: 'sulamerica', label: 'SulAmérica' },
     { key: 'amil',       label: 'Amil' },
     { key: 'porto',      label: 'Porto Seguro' },
+    { key: 'default',    label: 'Padrão (fallback)' },
 ];
 
 function PainelProdutosEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {

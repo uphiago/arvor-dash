@@ -114,6 +114,12 @@ const STATUS_STYLE: Record<string, string> = {
     frio: 'bg-slate-100 text-slate-500',
 };
 
+const STATUS_DOT: Record<string, string> = {
+    lead: 'bg-amber-500',
+    qualificado: 'bg-emerald-500',
+    frio: 'bg-slate-400',
+};
+
 export function ChatWindow({
     lead,
     onDeleted,
@@ -213,25 +219,29 @@ export function ChatWindow({
                             <div className="flex items-center gap-2">
                                 <h2 className="font-semibold text-slate-800 text-sm truncate">{displayName}</h2>
                                 {lead.status && STATUS_LABEL[lead.status] && (
-                                    <span className={cn(
-                                        'text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase shrink-0',
-                                        STATUS_STYLE[lead.status]
-                                    )}>
-                                        {STATUS_LABEL[lead.status]}
-                                    </span>
+                                    <>
+                                        <span className={cn('w-2 h-2 rounded-full shrink-0 md:hidden', STATUS_DOT[lead.status])} />
+                                        <span className={cn(
+                                            'hidden md:inline text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase shrink-0',
+                                            STATUS_STYLE[lead.status]
+                                        )}>
+                                            {STATUS_LABEL[lead.status]}
+                                        </span>
+                                    </>
                                 )}
                             </div>
                             <div className="text-xs text-slate-400 truncate flex items-center gap-2">
+                                <span className="md:hidden">{formattedPhone}</span>
                                 <button
                                     type="button"
                                     onClick={handleCopyPhone}
-                                    className="select-none inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
+                                    className="select-none hidden md:inline-flex items-center gap-1 hover:text-slate-600 transition-colors"
                                     title="Copiar número"
                                 >
                                     <span>{formattedPhone}</span>
                                     {copiedPhone ? <Check size={12} /> : <Copy size={12} />}
                                 </button>
-                                {lead.corretor_nome ? <span className="truncate">· Corretor {lead.corretor_nome}</span> : null}
+                                {lead.corretor_nome ? <span className="hidden md:inline truncate">· Corretor {lead.corretor_nome}</span> : null}
                             </div>
                         </div>
                     </div>
