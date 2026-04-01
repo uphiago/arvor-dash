@@ -38,6 +38,7 @@ interface CorretorForm {
 }
 
 const EMPTY_FORM: CorretorForm = { nome: '', email: '', whatsapp: '', vendedor_id: '', foto_url: '' };
+const isHiddenSetting = (key: string) => key.toLowerCase().includes('evolution');
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
 
@@ -290,9 +291,10 @@ function SettingsTab() {
         fetch('/api/config/settings')
             .then(r => r.json())
             .then(d => {
-                setSettings(d.settings ?? []);
+                const visibleSettings = (d.settings ?? []).filter((s: Setting) => !isHiddenSetting(s.key));
+                setSettings(visibleSettings);
                 const init: Record<string, string> = {};
-                (d.settings ?? []).forEach((s: Setting) => { init[s.key] = s.value; });
+                visibleSettings.forEach((s: Setting) => { init[s.key] = s.value; });
                 setDrafts(init);
             })
             .finally(() => setLoading(false));
