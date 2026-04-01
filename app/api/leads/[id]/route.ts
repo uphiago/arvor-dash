@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { guetroFetch } from '../../../../lib/guetro-api'
+import { arvorFetch } from '../../../../lib/arvor-api'
 
 export async function DELETE(
   request: Request,
@@ -19,7 +19,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'PIN inválido' }, { status: 403 })
   }
 
-  const res = await guetroFetch(`/api/leads/${id}`, { method: 'DELETE' })
+  const res = await arvorFetch(`/api/leads/${id}`, { method: 'DELETE' })
   if (res.status === 204) return new NextResponse(null, { status: 204 })
 
   const data = await res.json()

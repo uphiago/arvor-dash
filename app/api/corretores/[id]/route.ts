@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { guetroFetch } from '../../../../lib/guetro-api'
+import { arvorFetch } from '../../../../lib/arvor-api'
 
 export async function PUT(
   request: Request,
@@ -7,7 +7,7 @@ export async function PUT(
 ) {
   const { id } = await params
   const body = await request.json()
-  const res = await guetroFetch(`/api/corretores/${id}`, {
+  const res = await arvorFetch(`/api/corretores/${id}`, {
     method: 'PUT',
     body: JSON.stringify(body),
   })
@@ -20,7 +20,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const res = await guetroFetch(`/api/corretores/${id}`, { method: 'DELETE' })
+  const res = await arvorFetch(`/api/corretores/${id}`, { method: 'DELETE' })
   if (res.status === 204) return new NextResponse(null, { status: 204 })
   const data = await res.json()
   return NextResponse.json(data, { status: res.status })

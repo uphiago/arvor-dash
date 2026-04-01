@@ -91,7 +91,7 @@ export function Sidebar({
     return (
         <div className="w-full md:w-80 lg:w-[23rem] h-full min-h-0 flex flex-col bg-slate-900 select-none">
             <div className="px-4 py-3.5 border-b border-slate-800 flex justify-between items-center bg-slate-900 shrink-0">
-                <h1 className="font-semibold text-teal-400 tracking-tight text-sm">Guetro Leads</h1>
+                <h1 className="font-semibold text-teal-400 tracking-tight text-sm">Arvorin Leads</h1>
                 <div className="flex items-center gap-0.5">
                     <button
                         onClick={fetchLeads}

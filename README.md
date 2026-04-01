@@ -1,16 +1,16 @@
-# Guetro Leads Dashboard
+# Arvorin Leads Dashboard
 
-Interface administrativa para visualizar e gerenciar leads qualificados pelo bot WhatsApp da Guetro Seguros.
+Interface administrativa para visualizar e gerenciar leads qualificados pelo bot WhatsApp da arvor Seguros.
 
 ## Arquitetura
 
 ```
-[ Browser ] → [ Next.js (App Router) ] → [ guetro-api (Hono.js) ] → [ PostgreSQL ]
+[ Browser ] → [ Next.js (App Router) ] → [ arvor-api (Hono.js) ] → [ PostgreSQL ]
 ```
 
 - **Frontend**: Next.js (App Router), Tailwind CSS v4, Lucide Icons
-- **Backend (BFF)**: guetro-api — API REST em Hono.js, autenticada via `x-api-key`
-- **Banco**: PostgreSQL 15, schema `guetro` — leads, mensagens, corretores, bot_config, app_settings
+- **Backend (BFF)**: arvor-api — API REST em Hono.js, autenticada via `x-api-key`
+- **Banco**: PostgreSQL 15, schema `arvor` — leads, mensagens, corretores, bot_config, app_settings
 
 Não há dependência de N8N, Redis ou Vercel. Roda em Docker via Traefik.
 
@@ -20,14 +20,14 @@ Não há dependência de N8N, Redis ou Vercel. Roda em Docker via Traefik.
 - **Chat**: histórico completo de conversa estilo WhatsApp, export PDF
 - **Exclusão de lead**: botão de lixeira + confirmação por PIN
 - **Config — Prompt do Bot**: textarea com o system prompt + campos `wait_short`, `wait_long`, `min_palavras`
-- **Config — Configurações**: editor de key-value de `guetro.app_settings` (dinâmico — todas as chaves do banco aparecem automaticamente)
+- **Config — Configurações**: editor de key-value de `arvor.app_settings` (dinâmico — todas as chaves do banco aparecem automaticamente)
 - **Config — Corretores**: CRUD completo (nome, email, whatsapp, vendedor_id, foto_url, ativo/inativo)
 
 ## Variáveis de ambiente
 
 ```env
-GUETRO_API_URL=https://guetro-api.conversia.dev
-GUETRO_API_KEY=<secret>
+ARVOR_API_URL=https://arvor-api.conversia.dev
+ARVOR_API_KEY=<secret>
 AUTH_USER=admin
 AUTH_PASS=<senha>
 DELETE_PASSWORD=<pin>
@@ -44,11 +44,11 @@ npm run dev
 
 ## Deploy
 
-O dashboard roda na **Vercel**. A guetro-api roda em Docker na Hostinger (srv1192694). O domínio `conversia.dev` é gerenciado pela Cloudflare.
+O dashboard roda na **Vercel**. A arvor-api roda em Docker na Hostinger (srv1192694). O domínio `conversia.dev` é gerenciado pela Cloudflare.
 
 ```
-Dashboard: https://guetro-dash.conversia.dev  (Vercel)
-API:       https://guetro-api.conversia.dev   (Hostinger — Docker + Traefik)
+Dashboard: https://arvor-dash.conversia.dev  (Vercel)
+API:       https://arvor-api.conversia.dev   (Hostinger — Docker + Traefik)
 ```
 
 ## Estrutura
@@ -74,7 +74,7 @@ components/
   ChatWindow.tsx            ← detalhe + mensagens
   ui/pin-modal.tsx
 lib/
-  guetro-api.ts             ← fetch helper (x-api-key)
+  arvor-api.ts             ← fetch helper (x-api-key)
   types.ts
   utils.ts
 ```

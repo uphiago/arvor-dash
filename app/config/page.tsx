@@ -706,7 +706,7 @@ function CorretoresTab() {
                                 type="email"
                                 value={form.email}
                                 onChange={v => { setForm(p => ({ ...p, email: v })); setFieldErrors(p => ({ ...p, email: '' })); setInlineErrors(p => ({ ...p, email: '' })); }}
-                                placeholder="joao@guetro.com.br"
+                                placeholder="dimitricontro@arvorin.com.br"
                                 error={fieldErrors.email}
                                 inlineError={inlineErrors.email}
                                 shake={shakingFields.email}
@@ -798,7 +798,7 @@ export default function ConfigPage() {
                     <ArrowLeft size={15} /> Voltar
                 </Link>
                 <div className="h-4 w-px bg-white/10" />
-                <h1 className="font-semibold text-slate-300 text-sm truncate">Configurações — Guetro</h1>
+                <h1 className="font-semibold text-slate-300 text-sm truncate">Configurações — Arvor</h1>
                 <div className="ml-auto" />
                 <button
                     onClick={handleLogout}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { guetroFetch } from '../../../../../lib/guetro-api'
+import { arvorFetch } from '../../../../../lib/arvor-api'
 
 export async function PATCH(
   request: Request,
@@ -7,7 +7,7 @@ export async function PATCH(
 ) {
   const { id } = await params
   const body = await request.json()
-  const res = await guetroFetch(`/api/corretores/${id}/status`, {
+  const res = await arvorFetch(`/api/corretores/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify(body),
   })

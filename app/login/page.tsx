@@ -47,7 +47,7 @@ export default function LoginPage() {
                             <Lock size={26} />
                         </div>
                         <h1 className="text-xl font-bold text-slate-100">Acesso Restrito</h1>
-                        <p className="text-slate-500 text-sm mt-1">Dashboard Guetro Leads</p>
+                        <p className="text-slate-500 text-sm mt-1">Dashboard Arvorin Leads</p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-4">

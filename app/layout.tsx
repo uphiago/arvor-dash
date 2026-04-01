@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Guetro Leads",
+  title: "Arvorin Leads",
   description: "Dashboard de atendimento WhatsApp",
   formatDetection: {
     telephone: false,

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { guetroFetch } from '../../../../lib/guetro-api'
+import { arvorFetch } from '../../../../lib/arvor-api'
 
 export async function GET() {
-  const res = await guetroFetch('/api/config/settings')
+  const res = await arvorFetch('/api/config/settings')
   const data = await res.json()
   return NextResponse.json(data, { status: res.status })
 }
